@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WLD — Precio spot, 9 de octubre a 11 de diciembre de 2026</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --text: #1a1a1a;
+    --muted: #555555;
+    --grid: #e0e0e0;
+    --card: #f7f7f8;
+    --border: #d5d5d8;
+    --series: #4a3aa7;
+    --ref: #8a8a94;
+    --tooltip-bg: #1a1a1a;
+    --tooltip-text: #ffffff;
+  }
+  [data-theme="dark"] {
+    --bg: #14141a;
+    --text: #f0f0f2;
+    --muted: #b5b5c0;
+    --grid: #33333d;
+    --card: #1e1e26;
+    --border: #3a3a45;
+    --series: #9085e9;
+    --ref: #8a8a94;
+    --tooltip-bg: #f0f0f2;
+    --tooltip-text: #14141a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 24px;
+    transition: background 0.2s, color 0.2s;
+  }
+  .wrap { max-width: 900px; margin: 0 auto; }
+  h1 { font-size: 1.3rem; margin-bottom: 4px; }
+  .subtitle { color: var(--muted); font-size: 0.85rem; margin-bottom: 20px; line-height: 1.4; }
+  .toolbar { display: flex; justify-content: flex-end; margin-bottom: 12px; }
+  button#themeToggle {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+  button#themeToggle:hover { opacity: 0.85; }
+  .chart-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    position: relative;
+  }
+  svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .axis-label { font-size: 11px; fill: var(--muted); }
+  .grid-line { stroke: var(--grid); stroke-width: 1; }
+  .event-line { stroke: var(--ref); stroke-width: 1; stroke-dasharray: 3,3; }
+  .event-label { font-size: 10px; fill: var(--muted); }
+  .atl-line { stroke: var(--ref); stroke-width: 1.2; stroke-dasharray: 6,4; }
+  .atl-label { font-size: 10.5px; fill: var(--muted); paint-order: stroke; stroke: var(--card); stroke-width: 3px; }
+  .price-line { fill: none; stroke: var(--series); stroke-width: 2.5; }
+  .price-dot { fill: var(--series); stroke: var(--bg); stroke-width: 1.5; cursor: pointer; }
+  .ref-dot { fill: var(--card); stroke: var(--series); stroke-width: 2; cursor: pointer; }
+  .price-dot:hover, .price-dot:focus, .ref-dot:hover, .ref-dot:focus { r: 7; outline: none; }
+  /* Halo del color de fondo para que las etiquetas se lean sobre la cuadrícula y las líneas de evento */
+  .direct-label { font-size: 11px; fill: var(--text); font-weight: 600; paint-order: stroke; stroke: var(--card); stroke-width: 4px; stroke-linejoin: round; }
+  .legend { display: flex; gap: 16px; margin-top: 10px; font-size: 0.8rem; color: var(--text); align-items: center; flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-swatch { width: 14px; height: 3px; background: var(--series); border-radius: 2px; }
+  .legend-ring { width: 10px; height: 10px; border: 2px solid var(--series); border-radius: 50%; background: var(--card); }
+  .legend-dash { width: 16px; height: 0; border-top: 2px dashed var(--ref); }
+  .tooltip {
+    position: absolute;
+    background: var(--tooltip-bg);
+    color: var(--tooltip-text);
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.1s;
+    max-width: 340px;
+    line-height: 1.4;
+    z-index: 10;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    font-size: 0.82rem;
+  }
+  caption { text-align: left; font-weight: 600; margin-bottom: 8px; color: var(--text); }
+  th, td {
+    text-align: left;
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  th { color: var(--muted); font-weight: 600; }
+  td.num { font-variant-numeric: tabular-nums; }
+  .note {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 14px;
+    line-height: 1.5;
+  }
+  .footer-src { font-size: 0.72rem; color: var(--muted); margin-top: 18px; line-height: 1.5; }
+</style>
+</head>
+<body data-theme="light">
+<div class="wrap">
+  <h1>WLD (Worldcoin): -59,2% en dos meses, de US$0,49 a US$0,20</h1>
+  <p class="subtitle">
+    Precio spot de WLD en USD del 9 de octubre al 11 de diciembre de 2026, con un solo eje vertical. La línea une solo cotizaciones de CoinDesk. Los círculos huecos son cotizaciones de CoinMarketCap y se dibujan aparte, sin unirlos a la línea, para no mezclar metodologías. No hay puntos interpolados ni estimados. El precio de fin de noviembre no se pudo verificar y no se grafica.
+    Fecha de corte: 2026-12-11.
+  </p>
+
+  <div class="toolbar">
+    <button id="themeToggle" onclick="toggleTheme()">Cambiar a modo oscuro</button>
+  </div>
+
+  <div class="chart-card">
+    <svg id="chart" viewBox="0 0 820 420" role="img" aria-label="Gráfico de línea del precio de WLD en dólares. Según CoinDesk, pasa de 0,49 dólares el 9 de octubre a 0,37 el 3 de noviembre y a 0,20 el 11 de diciembre de 2026, una caída de 59,2 por ciento. Como referencia, CoinMarketCap registró 0,392 el 1 de noviembre a las 00:00 UTC, 0,269 el 16 de noviembre y un nuevo mínimo histórico de 0,1761 el 5 de diciembre, por debajo del mínimo anterior de 0,2279.">
+    </svg>
+    <div class="legend">
+      <div class="legend-item"><span class="legend-swatch"></span> Precio WLD en CoinDesk (USD)</div>
+      <div class="legend-item"><span class="legend-ring"></span> Precio WLD en CoinMarketCap (USD, referencia)</div>
+      <div class="legend-item"><span class="legend-dash"></span> Mínimo histórico anterior (ATL) y fechas de eventos</div>
+    </div>
+    <div class="tooltip" id="tooltip" role="status" aria-live="polite"></div>
+  </div>
+
+  <table id="dataTable">
+    <caption>Tabla de datos: vista alternativa del gráfico</caption>
+    <thead>
+      <tr>
+        <th>Fecha</th>
+        <th>Precio (USD)</th>
+        <th>Referencia / evento</th>
+        <th>Fuente</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>2026-10-09</td><td class="num">0,49</td><td>Serie CoinDesk (graficada), 5:14 a. m. ET; base de la comparación</td><td>CoinDesk, 2026-10-09</td></tr>
+      <tr><td>2026-11-03</td><td class="num">0,37</td><td>Serie CoinDesk (graficada); volumen 24h US$77,17 millones; -24,5% vs. 9-oct</td><td>CoinDesk, 2026-11-03</td></tr>
+      <tr><td>2026-12-11</td><td class="num">0,20</td><td>Serie CoinDesk (graficada), 9:10 a. m. EST; cap. US$775,49 millones; puesto #64; volumen 24h US$35,07 millones; -59,2% vs. 9-oct</td><td>CoinDesk, 2026-12-11</td></tr>
+      <tr><td>2026-11-01 (00:00 UTC)</td><td class="num">0,3923</td><td>Referencia CoinMarketCap (círculo hueco); tasa WLD/USDT ≈ cierre del 31-oct (fin de octubre)</td><td>CoinMarketCap, 2026-11-01</td></tr>
+      <tr><td>2026-11-02 (00:00 UTC)</td><td class="num">0,3872</td><td>Tasa WLD/USDT (no graficada, se superpondría al 1-nov)</td><td>CoinMarketCap, 2026-11-02</td></tr>
+      <tr><td>2026-11-16</td><td class="num">0,269</td><td>Referencia CoinMarketCap (círculo hueco); -16,33% en 7 días, -48,12% en 30 días</td><td>CoinMarketCap (CMC AI), 2026-11-16</td></tr>
+      <tr><td>2026-11-30</td><td class="num">—</td><td>Fin de noviembre: dato no verificado</td><td>—</td></tr>
+      <tr><td>2026-12-05</td><td class="num">0,1761</td><td>Referencia CoinMarketCap (círculo hueco); nuevo mínimo histórico (ATL)</td><td>CoinMarketCap, recuperado 2026-12-12</td></tr>
+      <tr><td>2026-12-10</td><td class="num">0,208</td><td>Referencia CoinMarketCap (no graficada, se superpondría al 11-dic); -13,57% en 7 días</td><td>CoinMarketCap (CMC AI), 2026-12-10</td></tr>
+      <tr><td>Histórico</td><td class="num">0,2279</td><td>Mínimo histórico anterior (17-may-2026), línea de referencia; perforado en diciembre</td><td>CoinMarketCap, 2026-10-02</td></tr>
+      <tr><td>2026-10-29</td><td>—</td><td>Hackeo a Binance (~US$6.300 millones), atribuido por el FBI a Corea del Norte</td><td>The Block, 2026-11-03</td></tr>
+      <tr><td>2026-11</td><td>—</td><td>Peor mes de BTC desde junio de 2022; ETF de BTC con salidas récord de ~US$6.200 millones</td><td>CoinDesk, 2026-11-30 / The Block, 2026-12-01</td></tr>
+      <tr><td>2026-12-03</td><td>—</td><td>Alerta de la NSA sobre criptografía poscuántica; BTC -15%, liquidaciones &gt;US$2.000 millones</td><td>The Block, 2026-12-03</td></tr>
+      <tr><td>2026-12-09</td><td>—</td><td>La Fed sube 25 pb, a 4,00–4,25%, y anticipa más subidas en 2027</td><td>The Block, 2026-12-09</td></tr>
+    </tbody>
+  </table>
+
+  <p class="note">
+    <strong>Nota de integridad de datos:</strong> la serie conectada usa solo CoinDesk. Entre sus tres puntos no hay cotizaciones intermedias de CoinDesk verificadas, así que los tramos rectos <em>no</em> representan la trayectoria real: por ejemplo, WLD tocó US$0,1761 el 5-dic (CoinMarketCap), por debajo del tramo dibujado. Los puntos de CoinDesk tienen horas distintas (madrugada del 9-oct, mediodía del 11-dic) y vienen redondeados a dos decimales: la caída real está entre -57,7% y -60,6%. Los círculos de CoinMarketCap mezclan convenciones (tasa de las 00:00 UTC y cotizaciones intradía). La capitalización no se grafica, porque exigiría un segundo eje.
+  </p>
+
+  <p class="footer-src">
+    Fuentes: CoinDesk (coindesk.com), CoinMarketCap (coinmarketcap.com), The Block (theblock.co). Ficha de análisis asociada: <code>bolsas/criptomonedas/investigacion-activos/2026-12-12-wld-actualizacion.md</code>.
+  </p>
+</div>
+
+<script>
+  // Solo datos citados en la ficha 2026-12-12-wld-actualizacion.md
+  // Serie conectada: CoinDesk. Referencias (círculos huecos, sin línea): CoinMarketCap.
+  // lx/ly: posición de la etiqueta directa relativa al punto; anchor: alineación del texto
+  const cdSeries = [
+    { date: "2026-10-09", price: 0.49,
+      note: "CoinDesk, 9-oct-2026, 5:14 a. m. ET; base de la comparación",
+      label: ["9-oct: US$0,49"], lx: 10, ly: -8, anchor: "start" },
+    { date: "2026-11-03", price: 0.37,
+      note: "CoinDesk, 3-nov-2026 (-24,5% vs. 9-oct). Precio redondeado a 2 decimales",
+      label: ["3-nov: US$0,37"], lx: 8, ly: -13, anchor: "start" },
+    { date: "2026-12-11", price: 0.20,
+      note: "CoinDesk, 11-dic-2026, 9:10 a. m. EST; cap. US$775,49 M; puesto #64 (-59,2% vs. 9-oct)",
+      label: ["11-dic: US$0,20", "(-59,2% vs. 9-oct)"], lx: -6, ly: -46, anchor: "end" }
+  ];
+  const cmcRefs = [
+    { date: "2026-11-01", price: 0.3923, note: "CoinMarketCap, tasa WLD/USDT de las 00:00 UTC del 1-nov (≈ cierre del 31-oct)",
+      label: ["fin de oct. (CMC): US$0,392"], lx: -10, ly: 26, anchor: "end" },
+    { date: "2026-11-16", price: 0.269, note: "CoinMarketCap (CMC AI), 16-nov-2026: -16,33% en 7 días, -48,12% en 30 días",
+      label: ["16-nov (CMC): US$0,269"], lx: -10, ly: 14, anchor: "end" },
+    { date: "2026-12-05", price: 0.1761, note: "CoinMarketCap: nuevo mínimo histórico (ATL) el 5-dic-2026",
+      label: ["Nuevo ATL 5-dic (CMC): US$0,1761"], lx: -10, ly: 18, anchor: "end" }
+  ];
+  const atlPrev = 0.2279;
+  const events = [
+    { date: "2026-10-29", text: "29-oct: hackeo a Binance (~US$6.300 M)", row: 0, anchor: "start", dx: 4 },
+    { date: "2026-12-03", text: "3-dic: venta por alerta poscuántica", row: 1, anchor: "end", dx: -4 },
+    { date: "2026-12-09", text: "9-dic: la Fed sube a 4,00–4,25%", row: 0, anchor: "end", dx: 4 }
+  ];
+
+  const svgNS = "http://www.w3.org/2000/svg";
+  const svg = document.getElementById("chart");
+  const W = 820, H = 420;
+  const marginL = 60, marginR = 40, marginT = 60, marginB = 44;
+  const plotW = W - marginL - marginR;
+  const plotH = H - marginT - marginB;
+
+  const ts = s => new Date(s + "T00:00:00Z").getTime();
+  const minT = ts("2026-10-05");
+  const maxT = ts("2026-12-16");
+  const minP = 0;
+  const maxP = 0.6;
+
+  function x(t) { return marginL + ((t - minT) / (maxT - minT)) * plotW; }
+  function y(p) { return marginT + plotH - ((p - minP) / (maxP - minP)) * plotH; }
+
+  function el(tag, attrs, text) {
+    const e = document.createElementNS(svgNS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  // Cuadrícula y etiquetas del eje Y (un único eje)
+  const ySteps = 6;
+  for (let i = 0; i <= ySteps; i++) {
+    const p = minP + (maxP - minP) * (i / ySteps);
+    const yy = y(p);
+    svg.appendChild(el("line", { class: "grid-line", x1: marginL, x2: W - marginR, y1: yy, y2: yy }));
+    svg.appendChild(el("text", { class: "axis-label", x: marginL - 10, y: yy + 4, "text-anchor": "end" }, "US$" + p.toFixed(2).replace(".", ",")));
+  }
+
+  // Etiquetas del eje X
+  ["2026-10-09", "2026-10-31", "2026-11-15", "2026-11-30", "2026-12-11"].forEach(d => {
+    const xx = x(ts(d));
+    const [, mo, da] = d.split("-");
+    svg.appendChild(el("text", { class: "axis-label", x: xx, y: H - marginB + 18, "text-anchor": "middle" }, `${da}/${mo}`));
+  });
+
+  // Línea de referencia del ATL anterior (perforado en diciembre)
+  svg.appendChild(el("line", { class: "atl-line", x1: marginL, x2: W - marginR, y1: y(atlPrev), y2: y(atlPrev) }));
+  svg.appendChild(el("text", { class: "atl-label", x: marginL + 6, y: y(atlPrev) - 6 }, "ATL anterior: US$0,2279 (CMC, 17-may-2026)"));
+
+  // Líneas verticales de eventos; etiquetas en dos filas sobre el área de trazado
+  events.forEach(ev => {
+    const xx = x(ts(ev.date));
+    svg.appendChild(el("line", { class: "event-line", x1: xx, x2: xx, y1: marginT, y2: H - marginB }));
+    svg.appendChild(el("text", { class: "event-label", x: xx + ev.dx, y: ev.row === 0 ? marginT - 30 : marginT - 12, "text-anchor": ev.anchor }, ev.text));
+  });
+
+  // Línea de precio (solo CoinDesk)
+  const pathD = cdSeries.map((d, i) => (i === 0 ? "M" : "L") + x(ts(d.date)) + "," + y(d.price)).join(" ");
+  svg.appendChild(el("path", { class: "price-line", d: pathD }));
+
+  const tooltip = document.getElementById("tooltip");
+  const chartCard = document.querySelector(".chart-card");
+  const fmt = v => v.toLocaleString("es-CO", { minimumFractionDigits: 2, maximumFractionDigits: 6 });
+
+  function showTip(evt, d, node) {
+    const rect = chartCard.getBoundingClientRect();
+    let cx, cy;
+    if (evt && evt.type === "mousemove") {
+      cx = evt.clientX; cy = evt.clientY;
+    } else {
+      const b = node.getBoundingClientRect(); cx = b.left + b.width / 2; cy = b.top;
+    }
+    tooltip.textContent = `${d.date} · US$${fmt(d.price)} · ${d.note}`;
+    tooltip.style.opacity = 1;
+    let left = cx - rect.left + 12;
+    const maxLeft = rect.width - tooltip.offsetWidth - 8;
+    if (left > maxLeft) left = Math.max(8, cx - rect.left - tooltip.offsetWidth - 12);
+    tooltip.style.left = left + "px";
+    tooltip.style.top = Math.max(0, cy - rect.top - tooltip.offsetHeight - 10) + "px";
+  }
+  function hideTip() { tooltip.style.opacity = 0; }
+
+  // Las etiquetas se insertan al final, por encima de líneas y marcadores
+  const labels = [];
+  function addDot(d, cls) {
+    const xx = x(ts(d.date)), yy = y(d.price);
+    const dot = el("circle", { class: cls, cx: xx, cy: yy, r: 5, tabindex: 0, "aria-label": `${d.date}: US$${fmt(d.price)}, ${d.note}` });
+    dot.addEventListener("mousemove", e => showTip(e, d, dot));
+    dot.addEventListener("focus", e => showTip(e, d, dot));
+    dot.addEventListener("mouseleave", hideTip);
+    dot.addEventListener("blur", hideTip);
+    svg.appendChild(dot);
+    if (d.label) {
+      const t = el("text", { class: "direct-label", x: xx + d.lx, y: yy + d.ly, "text-anchor": d.anchor, "aria-hidden": "true" });
+      d.label.forEach((line, i) => {
+        t.appendChild(el("tspan", { x: xx + d.lx, dy: i === 0 ? 0 : 14 }, line));
+      });
+      labels.push(t);
+    }
+  }
+
+  // Etiquetas directas selectivas: base, fin de octubre, mitad de noviembre, nuevo ATL y corte.
+  // Los puntos del 2-nov y 10-dic (CMC) se omiten del gráfico para evitar superposición; están en la tabla.
+  cmcRefs.forEach(d => addDot(d, "ref-dot"));
+  cdSeries.forEach(d => addDot(d, "price-dot"));
+  labels.forEach(l => svg.appendChild(l));
+
+  function toggleTheme() {
+    const body = document.body;
+    const btn = document.getElementById("themeToggle");
+    if (body.getAttribute("data-theme") === "light") {
+      body.setAttribute("data-theme", "dark");
+      btn.textContent = "Cambiar a modo claro";
+    } else {
+      body.setAttribute("data-theme", "light");
+      btn.textContent = "Cambiar a modo oscuro";
+    }
+  }
+  if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) { toggleTheme(); }
+</script>
+</body>
+</html>
