@@ -120,7 +120,7 @@
   </div>
 
   <table>
-    <caption>Tabla de datos — TRM oficial USD/COP (vista alternativa al gráfico). Filas resaltadas: base, cierres de mes, máximo y TRM vigente al 12-dic.</caption>
+    <caption>Tabla de datos — TRM oficial USD/COP (vista alternativa al gráfico). Filas resaltadas: base, cierres de mes, máximo y TRM vigente al 11 y 12-dic.</caption>
     <thead>
       <tr>
         <th>Fecha de vigencia</th>
@@ -194,13 +194,14 @@
     { date: "2026-12-12", value: 3507.07, source: "Superintendencia Financiera, 2026-12-11 (vigente 12 al 14-dic)", key: true }
   ];
   var baseRef = { date: "2026-10-09", value: 3218.75 };
-  // Etiquetas de eventos en la franja inferior del área de gráfico (en noviembre y diciembre la serie está arriba, sin choque).
-  //  - Banrep: a la derecha de su línea, en la fila inferior (y = base del área − 8).
-  //  - Ley de Rescate: a la izquierda de su línea, una fila más arriba (16 px) para no chocar con la de Banrep.
-  //  - Fed: a la derecha de su línea, en la fila inferior (zona libre a la derecha).
+  // Etiquetas de eventos en la franja inferior del área de gráfico (en noviembre y diciembre la serie está arriba, sin choque):
+  //  - Banrep: a la derecha de su línea, fila inferior;
+  //  - Ley de Rescate: a la derecha de su línea, una fila más arriba (16 px) para no chocar con la de la Fed
+  //    (a la izquierda chocaría con la etiqueta del cierre de octubre);
+  //  - Fed: a la derecha de su línea, fila inferior (zona libre del margen derecho).
   var events = [
     { date: "2026-10-30", label: "Banrep mantiene 12,25 % (30-oct)", row: 0, anchor: "start" },
-    { date: "2026-12-04", label: "Ley de Rescate: 1er debate (4-dic)", row: 1, anchor: "end" },
+    { date: "2026-12-04", label: "Ley de Rescate: 1er debate (4-dic)", row: 1, anchor: "start" },
     { date: "2026-12-09", label: "Fed +25 pb (9-dic)", row: 0, anchor: "start" }
   ];
   var xTicks = ["2026-10-09", "2026-10-23", "2026-11-06", "2026-11-20", "2026-12-04", "2026-12-12"];
@@ -241,9 +242,8 @@
     svg.appendChild(e);
     return e;
   }
-  function signed(v, digits) {
-    return (v >= 0 ? "+" : "−") + Math.abs(v).toLocaleString("es-CO", { minimumFractionDigits: digits, maximumFractionDigits: digits });
-  }
+  function signedMoney(v) { return (v >= 0 ? "+" : "−") + "$" + fmt(Math.abs(v)); }
+  function signedPct(v) { return (v >= 0 ? "+" : "−") + fmt(Math.abs(v)) + " %"; }
 
   // Grid + eje Y (un solo eje)
   for (var v = minV; v <= maxV; v += stepV) {
@@ -273,7 +273,7 @@
     el("text", { x: tx, y: ty, "text-anchor": ev.anchor, "class": "event-label" }, ev.label);
   });
 
-  // Serie: tramos continuos (huecos <= 6 días) y tramos discontinuos (huecos sin datos verificados)
+  // Serie: tramos continuos (saltos de hasta 6 días) y tramos discontinuos (huecos sin datos verificados)
   for (var i = 1; i < data.length; i++) {
     var a = data[i - 1], b = data[i];
     var gapDays = (toTime(b.date) - toTime(a.date)) / DAY;
@@ -285,15 +285,15 @@
 
   // Etiquetas directas selectivas (posiciones fijadas a mano para evitar superposiciones):
   //  - base 9-oct: arriba y a la derecha (el tramo siguiente baja);
-  //  - cierre de octubre 31-oct: abajo y a la derecha, por encima de la etiqueta de Banrep;
+  //  - cierre de octubre 31-oct: abajo y a la derecha, 19 px por encima de la etiqueta de Banrep;
   //  - máximo 26/27-nov: arriba y a la izquierda (zona superior vacía);
   //  - cierre de noviembre 28-nov: abajo y a la derecha, por debajo de los puntos de diciembre;
-  //  - 11-dic y 12-dic: en el margen derecho, separadas ≈ 28 px.
+  //  - 11-dic y 12-dic: en el margen derecho, separadas ≈ 30 px.
   var labelSpec = {
     "2026-10-09": { dx: 4, dy: -14, anchor: "start", text: "Base 9-oct: $3.218,75" },
     "2026-10-31": { dx: 8, dy: 20, anchor: "start", text: "Cierre oct. (31-oct): $3.182,99" },
     "2026-11-26": { dx: -6, dy: -12, anchor: "end", text: "Máx. 26-27 nov: $3.630,89" },
-    "2026-11-28": { dx: 8, dy: 24, anchor: "start", text: "Cierre nov.: $3.498,46" },
+    "2026-11-28": { dx: 8, dy: 27, anchor: "start", text: "Cierre nov.: $3.498,46" },
     "2026-12-11": { dx: 18, dy: -6, anchor: "start", text: "11-dic: $3.530,93" },
     "2026-12-12": { dx: 10, dy: 12, anchor: "start", text: "12-dic: $3.507,07" }
   };
@@ -308,13 +308,11 @@
 
     function show() {
       var delta = prev === null ? "" :
-        "<br>Var. vs. punto anterior: " + signed(d.value - prev, 2).replace(/^([+−])/, "$1$") +
-        " (" + signed((d.value - prev) / prev * 100, 2) + " %)";
+        "<br>Var. vs. punto anterior: " + signedMoney(d.value - prev) + " (" + signedPct((d.value - prev) / prev * 100) + ")";
       var vsBase = "";
       if (toTime(d.date) > toTime(baseRef.date)) {
         var db = d.value - baseRef.value;
-        vsBase = "<br>Var. vs. base 9-oct: " + signed(db, 2).replace(/^([+−])/, "$1$") +
-          " (" + signed(db / baseRef.value * 100, 2) + " %)";
+        vsBase = "<br>Var. vs. base 9-oct: " + signedMoney(db) + " (" + signedPct(db / baseRef.value * 100) + ")";
       }
       tooltip.innerHTML = "<strong>" + d.date + "</strong><br>$" + fmt(d.value) + " COP/USD" + delta + vsBase +
         "<br><span style='color:var(--muted)'>" + d.source + "</span>";
@@ -349,7 +347,7 @@
     var varTxt = "—";
     if (i > 0) {
       var diff = d.value - data[i - 1].value;
-      varTxt = signed(diff, 2).replace(/^([+−])/, "$1$") + " (" + signed(diff / data[i - 1].value * 100, 2) + " %)";
+      varTxt = signedMoney(diff) + " (" + signedPct(diff / data[i - 1].value * 100) + ")";
     }
     tr.innerHTML = "<td>" + d.date + "</td><td>$" + fmt(d.value) + "</td><td>" + varTxt + "</td><td>" + d.source + "</td>";
     tbody.appendChild(tr);
