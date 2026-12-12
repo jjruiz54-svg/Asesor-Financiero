@@ -85,6 +85,8 @@
   th { background: var(--card-bg); }
   .note { font-size: 0.75rem; color: var(--muted); margin-top: 10px; line-height: 1.4; }
   .wrap { position: relative; }
+  /* Tablas desplazables en pantallas angostas (sin scroll horizontal de la página) */
+  @media (max-width: 640px) { table { display: block; max-width: 100%; overflow-x: auto; } }
 </style>
 </head>
 <body data-theme="light">

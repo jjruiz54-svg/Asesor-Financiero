@@ -74,6 +74,8 @@
   th { background: var(--card); }
   td.num { text-align: right; white-space: nowrap; }
   .note { font-size: 0.78rem; color: var(--muted); margin-top: 10px; line-height: 1.4; }
+  /* Tablas desplazables en pantallas angostas (sin scroll horizontal de la página) */
+  @media (max-width: 640px) { table { display: block; max-width: 100%; overflow-x: auto; } }
 </style>
 </head>
 <body data-theme="light">

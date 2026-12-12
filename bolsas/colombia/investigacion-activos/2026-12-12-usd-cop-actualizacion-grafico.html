@@ -91,6 +91,8 @@
   tr.key-point td { background: var(--highlight); font-weight: 600; }
   .note { font-size: 0.78rem; color: var(--muted); margin-top: 0.8rem; line-height: 1.4; }
   .chart-container { position: relative; }
+  /* Tablas desplazables en pantallas angostas (sin scroll horizontal de la página) */
+  @media (max-width: 640px) { table { display: block; max-width: 100%; overflow-x: auto; } }
 </style>
 </head>
 <body>

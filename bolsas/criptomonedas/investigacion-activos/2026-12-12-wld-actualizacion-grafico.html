@@ -112,6 +112,8 @@
     line-height: 1.5;
   }
   .footer-src { font-size: 0.72rem; color: var(--muted); margin-top: 18px; line-height: 1.5; }
+  /* Tablas desplazables en pantallas angostas (sin scroll horizontal de la página) */
+  @media (max-width: 640px) { table { display: block; max-width: 100%; overflow-x: auto; } }
 </style>
 </head>
 <body data-theme="light">
