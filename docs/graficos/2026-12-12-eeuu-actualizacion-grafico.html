@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>S&amp;P 500, Dow Jones y Apple — Variación indexada (9-oct a 11-dic 2026)</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --fg: #1a1a1a;
+    --muted: #555555;
+    --grid: #dddddd;
+    --card-bg: #f5f5f5;
+    --us-color: #008300;
+    --baseline: #777777;
+    --tooltip-bg: #ffffff;
+    --tooltip-border: #333333;
+  }
+  [data-theme="dark"] {
+    --bg: #121212;
+    --fg: #f0f0f0;
+    --muted: #bbbbbb;
+    --grid: #333333;
+    --card-bg: #1e1e1e;
+    --us-color: #008300;
+    --baseline: #8a8a8a;
+    --tooltip-bg: #1e1e1e;
+    --tooltip-border: #aaaaaa;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    margin: 0;
+    padding: 20px;
+    transition: background 0.2s, color 0.2s;
+  }
+  .container { max-width: 900px; margin: 0 auto; }
+  h1 { font-size: 1.25rem; margin-bottom: 4px; }
+  .subtitle { font-size: 0.85rem; color: var(--muted); margin-bottom: 16px; line-height: 1.4; }
+  .toolbar { display: flex; justify-content: flex-end; margin-bottom: 12px; }
+  button#toggleTheme {
+    background: var(--card-bg);
+    color: var(--fg);
+    border: 1px solid var(--grid);
+    border-radius: 6px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 0.85rem;
+  }
+  .legend { display: flex; gap: 20px; flex-wrap: wrap; margin: 10px 0 16px 0; font-size: 0.85rem; }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-item svg { width: 40px; height: 12px; }
+  .legend-item svg .lg-stroke { stroke: var(--us-color); }
+  .legend-item svg .lg-fill { fill: var(--us-color); }
+  svg#chart { width: 100%; height: auto; overflow: visible; }
+  .axis-label { font-size: 11px; fill: var(--muted); }
+  .gridline { stroke: var(--grid); stroke-width: 1; }
+  .baseline { stroke: var(--baseline); stroke-width: 1.2; stroke-dasharray: 4 3; }
+  .data-line { fill: none; stroke: var(--us-color); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+  .data-point { cursor: pointer; fill: var(--us-color); stroke: var(--bg); stroke-width: 1.5; }
+  .data-point:focus { outline: none; stroke: var(--fg); stroke-width: 2.5; }
+  .direct-label { font-size: 12px; font-weight: 700; fill: var(--fg); }
+  .base-label { font-size: 11px; fill: var(--muted); }
+  .annot-label { font-size: 11px; font-weight: 600; fill: var(--fg); }
+  .leader { stroke: var(--baseline); stroke-width: 1; }
+  #tooltip {
+    position: absolute;
+    background: var(--tooltip-bg);
+    color: var(--fg);
+    border: 1px solid var(--tooltip-border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 0.8rem;
+    pointer-events: none;
+    display: none;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    z-index: 10;
+    white-space: nowrap;
+  }
+  table { width: 100%; border-collapse: collapse; margin-top: 24px; font-size: 0.82rem; }
+  caption { text-align: left; font-weight: 600; margin-bottom: 8px; }
+  th, td { border: 1px solid var(--grid); padding: 6px 8px; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  th { background: var(--card-bg); }
+  .note { font-size: 0.75rem; color: var(--muted); margin-top: 10px; line-height: 1.4; }
+  .wrap { position: relative; }
+  /* Tablas desplazables en pantallas angostas (sin scroll horizontal de la página) */
+  @media (max-width: 640px) { table { display: block; max-width: 100%; overflow-x: auto; } }
+</style>
+</head>
+<body data-theme="light">
+<div class="container">
+  <h1>S&amp;P 500, Dow Jones y Apple — variación indexada (base 100 = cierre del 9 de octubre de 2026)</h1>
+  <p class="subtitle">Cuatro cierres por serie: 9-oct (base), 30-oct (último día hábil de octubre), 30-nov (último día hábil de noviembre) y 11-dic-2026 (fecha de corte). Las líneas unen cierres no consecutivos y no representan la trayectoria diaria: entre puntos hubo movimientos fuertes que no se dibujan (p. ej., S&amp;P 500 +1,58% el 4-nov y -2,91% el 10-dic). No hay puntos interpolados ni estimados. Solo se grafican cierres citados en las fichas del 2026-12-12. La base de Apple (336,64 USD) quedó "por confirmar" en la ficha del 2026-10-09. Todas las series usan el color de Estados Unidos; se distinguen por tipo de trazo y forma de marcador.</p>
+
+  <div class="toolbar">
+    <button id="toggleTheme" aria-label="Cambiar entre modo claro y oscuro">Modo oscuro</button>
+  </div>
+
+  <div class="legend" id="legend" aria-label="Leyenda">
+    <div class="legend-item"><svg viewBox="0 0 40 12" aria-hidden="true"><line class="lg-stroke" x1="0" y1="6" x2="40" y2="6" stroke-width="3"/><circle class="lg-fill" cx="20" cy="6" r="4"/></svg> S&amp;P 500 (SPX) — línea continua, círculos</div>
+    <div class="legend-item"><svg viewBox="0 0 40 12" aria-hidden="true"><line class="lg-stroke" x1="0" y1="6" x2="40" y2="6" stroke-width="3" stroke-dasharray="8 4"/><rect class="lg-fill" x="16" y="2" width="8" height="8"/></svg> Dow Jones (US30/DJI) — guiones, cuadrados</div>
+    <div class="legend-item"><svg viewBox="0 0 40 12" aria-hidden="true"><line class="lg-stroke" x1="0" y1="6" x2="40" y2="6" stroke-width="3" stroke-dasharray="2 4"/><path class="lg-fill" d="M20 1 L25 11 L15 11 Z"/></svg> Apple (AAPL) — puntos, triángulos</div>
+  </div>
+
+  <div class="wrap">
+    <svg id="chart" viewBox="0 0 800 430" role="img" aria-label="Gráfico de líneas con la variación indexada a base 100 del S&amp;P 500, el Dow Jones y Apple entre el 9 de octubre y el 11 de diciembre de 2026, con cierres de fin de octubre y fin de noviembre. El S&amp;P 500 cae a 90,46 (-9,54%); el Dow Jones cae a 94,85 (-5,15%) tras terminar octubre ligeramente arriba; Apple sube a 105,16 al cierre de noviembre y termina en 100,60 (+0,60%)."></svg>
+    <div id="tooltip" role="status" aria-live="polite"></div>
+  </div>
+
+  <table>
+    <caption>Tabla de datos — cierres e índice base 100 (9-oct-2026 = 100)</caption>
+    <thead>
+      <tr>
+        <th>Fecha</th>
+        <th>S&amp;P 500 (pts)</th>
+        <th>Índice SPX</th>
+        <th>Dow Jones (pts)</th>
+        <th>Índice DJI</th>
+        <th>Apple (USD)</th>
+        <th>Índice AAPL</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>9-oct-2026 (base)</td><td>7.811,54</td><td>100,00</td><td>51.654,95</td><td>100,00</td><td>336,64*</td><td>100,00</td></tr>
+      <tr><td>30-oct-2026</td><td>7.580,07</td><td>97,04</td><td>51.770,31</td><td>100,22</td><td>344,63</td><td>102,37</td></tr>
+      <tr><td>30-nov-2026</td><td>7.344,73</td><td>94,02</td><td>50.823,73</td><td>98,39</td><td>354,00</td><td>105,16</td></tr>
+      <tr><td>11-dic-2026</td><td>7.066,17</td><td>90,46</td><td>48.993,88</td><td>94,85</td><td>338,65</td><td>100,60</td></tr>
+      <tr><td><strong>Variación 9-oct → 11-dic</strong></td><td colspan="2"><strong>-9,54%</strong></td><td colspan="2"><strong>-5,15%</strong></td><td colspan="2"><strong>+0,60%</strong></td></tr>
+    </tbody>
+  </table>
+  <p class="note">Fuentes: S&amp;P 500 y Dow Jones — 9-oct: AP vía Yahoo Finance (2026-10-09); 30-oct: AP vía Yahoo Finance y WTOP (2026-10-30); 30-nov: AP vía Yahoo Finance (2026-11-30); 11-dic: AP vía Yahoo Finance (2026-12-11) y Yahoo Finance, datos históricos de ^DJI (2026-12-11; Investing.com muestra 48.968,95 para el Dow, cifra no adoptada). Apple — 9-oct: agregado de búsqueda web (ficha del 2026-10-09; *por confirmar); 30-oct: Yahoo Finance, datos históricos, y Apple Investor Relations (2026-10-30); 30-nov: Investing.com y Apple Investor Relations (2026-11-30); 11-dic: Yahoo Finance (2026-12-11). Índice = cierre / cierre del 9-oct × 100, redondeado a 2 decimales. Ver fichas 2026-12-12-*-actualizacion.md en esta carpeta.</p>
+</div>
+
+<script>
+(function () {
+  // Eje X: días calendario desde el viernes 9-oct-2026 (día 0).
+  // 30-oct = día 21; 30-nov = día 52; 11-dic = día 63.
+  var data = [
+    { key: "spx", label: "S&P 500 (SPX)", short: "SPX", unit: "pts", dec: 2, dash: "", marker: "circle",
+      points: [
+        { d: 0,  date: "9-oct-2026",  v: 7811.54 },
+        { d: 21, date: "30-oct-2026", v: 7580.07 },
+        { d: 52, date: "30-nov-2026", v: 7344.73 },
+        { d: 63, date: "11-dic-2026", v: 7066.17 }
+      ] },
+    { key: "dji", label: "Dow Jones (US30/DJI)", short: "DJI", unit: "pts", dec: 2, dash: "8 4", marker: "square",
+      points: [
+        { d: 0,  date: "9-oct-2026",  v: 51654.95 },
+        { d: 21, date: "30-oct-2026", v: 51770.31 },
+        { d: 52, date: "30-nov-2026", v: 50823.73 },
+        { d: 63, date: "11-dic-2026", v: 48993.88 }
+      ] },
+    { key: "aapl", label: "Apple (AAPL)", short: "AAPL", unit: "USD", dec: 2, dash: "2 4", marker: "triangle",
+      points: [
+        { d: 0,  date: "9-oct-2026",  v: 336.64 },
+        { d: 21, date: "30-oct-2026", v: 344.63 },
+        { d: 52, date: "30-nov-2026", v: 354.00 },
+        { d: 63, date: "11-dic-2026", v: 338.65 }
+      ] }
+  ];
+
+  var series = data.map(function (s) {
+    var base = s.points[0].v;
+    s.pts = s.points.map(function (p) { return { d: p.d, date: p.date, v: p.v, idx: (p.v / base) * 100 }; });
+    return s;
+  });
+
+  var svg = document.getElementById("chart");
+  var ns = "http://www.w3.org/2000/svg";
+  var W = 800, H = 430;
+  var mL = 55, mR = 120, mT = 30, mB = 55;
+  var plotW = W - mL - mR, plotH = H - mT - mB;
+  var dMax = 63;
+
+  var allIdx = [];
+  series.forEach(function (s) { s.pts.forEach(function (p) { allIdx.push(p.idx); }); });
+  // Escala fija en pasos de 2 para que la cuadrícula sea legible (rango de datos 90,46 a 105,16).
+  var yMin = Math.floor((Math.min.apply(null, allIdx) - 1) / 2) * 2;  // 88
+  var yMax = Math.ceil((Math.max.apply(null, allIdx) + 1) / 2) * 2;   // 108
+
+  function xS(d) { return mL + (d / dMax) * plotW; }
+  function yS(v) { return mT + plotH - ((v - yMin) / (yMax - yMin)) * plotH; }
+  function fmt(n, dec) { return n.toLocaleString("es-CO", { minimumFractionDigits: dec, maximumFractionDigits: dec }); }
+  function mk(tag, attrs) { var el = document.createElementNS(ns, tag); for (var k in attrs) el.setAttribute(k, attrs[k]); return el; }
+
+  function marker(type, x, y) {
+    if (type === "square") return mk("rect", { x: x - 5, y: y - 5, width: 10, height: 10 });
+    if (type === "triangle") return mk("path", { d: "M" + x + " " + (y - 6) + " L" + (x + 6) + " " + (y + 5) + " L" + (x - 6) + " " + (y + 5) + " Z" });
+    return mk("circle", { cx: x, cy: y, r: 5 });
+  }
+
+  function findPt(key, d) {
+    var s = series.filter(function (x) { return x.key === key; })[0];
+    return { s: s, p: s.pts.filter(function (p) { return p.d === d; })[0] };
+  }
+
+  function bindTip(el, items) {
+    el.addEventListener("mousemove", function (e) { showTip(e, items); });
+    el.addEventListener("mouseleave", hideTip);
+    el.addEventListener("focus", function (e) { showTip(e, items); });
+    el.addEventListener("blur", hideTip);
+  }
+
+  function render() {
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+    // Cuadrícula y eje Y (un solo eje)
+    for (var v = yMin; v <= yMax; v += 2) {
+      var y = yS(v);
+      svg.appendChild(mk("line", { x1: mL, x2: W - mR, y1: y, y2: y, "class": "gridline" }));
+      var t = mk("text", { x: mL - 8, y: y + 4, "text-anchor": "end", "class": "axis-label" });
+      t.textContent = fmt(v, 0);
+      svg.appendChild(t);
+    }
+    var yt = mk("text", { x: mL - 8, y: mT - 12, "text-anchor": "end", "class": "axis-label" });
+    yt.textContent = "Índice";
+    svg.appendChild(yt);
+
+    // Línea base 100 (su etiqueta se coloca con las etiquetas finales para evitar choques)
+    var yb = yS(100);
+    svg.appendChild(mk("line", { x1: mL, x2: W - mR, y1: yb, y2: yb, "class": "baseline" }));
+
+    // Eje X: solo fechas con datos
+    var ticks = [{ d: 0, t: "9-oct" }, { d: 21, t: "30-oct" }, { d: 52, t: "30-nov" }, { d: 63, t: "11-dic" }];
+    ticks.forEach(function (o) {
+      var x = xS(o.d);
+      svg.appendChild(mk("line", { x1: x, x2: x, y1: H - mB, y2: H - mB + 5, "class": "gridline" }));
+      var tx = mk("text", { x: x, y: H - mB + 20, "text-anchor": "middle", "class": "axis-label" });
+      tx.textContent = o.t;
+      svg.appendChild(tx);
+    });
+    var xl = mk("text", { x: mL + plotW / 2, y: H - 8, "text-anchor": "middle", "class": "axis-label" });
+    xl.textContent = "2026 — días calendario desde el 9-oct (solo cierres de fin de mes y de corte)";
+    svg.appendChild(xl);
+
+    // Series
+    series.forEach(function (s) {
+      var dPath = s.pts.map(function (p, i) { return (i === 0 ? "M" : "L") + xS(p.d) + "," + yS(p.idx); }).join(" ");
+      var path = mk("path", { d: dPath, "class": "data-line" });
+      if (s.dash) path.setAttribute("stroke-dasharray", s.dash);
+      svg.appendChild(path);
+    });
+
+    // Anotaciones selectivas (solo 2):
+    // - AAPL 30-nov, por encima del punto (zona libre: las demás series están más abajo).
+    // - SPX 30-nov, por debajo y a la izquierda del punto (zona libre bajo el tramo 30-oct → 30-nov).
+    var a1 = findPt("aapl", 52);
+    var x1 = xS(52), y1 = yS(a1.p.idx);
+    svg.appendChild(mk("line", { x1: x1, y1: y1 - 8, x2: x1, y2: y1 - 18, "class": "leader" }));
+    var t1 = mk("text", { x: x1, y: y1 - 22, "text-anchor": "middle", "class": "annot-label" });
+    t1.textContent = "AAPL 354,00 USD (30-nov), cierre más alto de la serie";
+    svg.appendChild(t1);
+
+    var a2 = findPt("spx", 52);
+    var x2 = xS(52), y2 = yS(a2.p.idx);
+    svg.appendChild(mk("line", { x1: x2 - 5, y1: y2 + 6, x2: x2 - 12, y2: y2 + 16, "class": "leader" }));
+    var t2 = mk("text", { x: x2 - 14, y: y2 + 26, "text-anchor": "end", "class": "annot-label" });
+    t2.textContent = "SPX 7.344,73 (30-nov): noviembre -3,10%";
+    svg.appendChild(t2);
+
+    // Marcadores encima de las líneas. El día 0 coincide en 100 para las 3 series:
+    // se dibuja un único marcador neutro para no apilar formas.
+    series.forEach(function (s) {
+      s.pts.forEach(function (p, i) {
+        if (i === 0) return;
+        var m = marker(s.marker, xS(p.d), yS(p.idx));
+        m.setAttribute("class", "data-point");
+        m.setAttribute("tabindex", "0");
+        m.setAttribute("aria-label", s.label + ", " + p.date + ": " + fmt(p.v, s.dec) + " " + s.unit + ", índice " + fmt(p.idx, 2));
+        bindTip(m, [{ s: s, p: p }]);
+        svg.appendChild(m);
+      });
+    });
+    var base = mk("circle", { cx: xS(0), cy: yb, r: 6, "class": "data-point", tabindex: "0",
+      "aria-label": "Base 9-oct-2026: SPX 7.811,54 pts, DJI 51.654,95 pts, AAPL 336,64 USD; índice 100 para las tres series" });
+    bindTip(base, series.map(function (s) { return { s: s, p: s.pts[0] }; }));
+    svg.appendChild(base);
+
+    // Etiquetas en el margen derecho: valor final de cada serie + etiqueta de la base 100.
+    // Se apilan con separación mínima para evitar superposición (AAPL termina a 0,6 puntos de la base).
+    var minGap = 18;
+    var labels = series.map(function (s) {
+      var last = s.pts[s.pts.length - 1];
+      var pct = last.idx - 100;
+      return { text: s.short + " " + (pct > 0 ? "+" : "") + fmt(pct, 2) + "%", cls: "direct-label", yTarget: yS(last.idx), y: yS(last.idx) };
+    });
+    labels.push({ text: "base 100 (9-oct)", cls: "base-label", yTarget: yb, y: yb });
+    labels.sort(function (a, b) { return a.yTarget - b.yTarget; });
+    for (var i = 1; i < labels.length; i++) {
+      if (labels[i].y - labels[i - 1].y < minGap) labels[i].y = labels[i - 1].y + minGap;
+    }
+    var xEnd = W - mR;
+    labels.forEach(function (l) {
+      if (Math.abs(l.y - l.yTarget) > 1) {
+        svg.appendChild(mk("line", { x1: xEnd + 7, y1: l.yTarget, x2: xEnd + 12, y2: l.y, "class": "leader" }));
+      }
+      var tl = mk("text", { x: xEnd + 14, y: l.y + 4, "class": l.cls });
+      tl.textContent = l.text;
+      svg.appendChild(tl);
+    });
+  }
+
+  var tooltip = document.getElementById("tooltip");
+  function showTip(e, items) {
+    var wrap = svg.parentElement.getBoundingClientRect();
+    var x, y;
+    if (e.type === "mousemove") { x = e.clientX - wrap.left; y = e.clientY - wrap.top; }
+    else { var r = e.target.getBoundingClientRect(); x = r.left - wrap.left + r.width / 2; y = r.top - wrap.top; }
+    var html = "<strong>" + items[0].p.date + "</strong>";
+    items.forEach(function (it) {
+      var pct = it.p.idx - 100;
+      html += "<br>" + it.s.label + ": " + fmt(it.p.v, it.s.dec) + " " + it.s.unit + " (índice " + fmt(it.p.idx, 2) +
+        (it.p.d === 0 ? "" : "; " + (pct > 0 ? "+" : "") + fmt(pct, 2) + "% vs. 9-oct") + ")";
+    });
+    tooltip.innerHTML = html;
+    tooltip.style.display = "block";
+    var tw = tooltip.offsetWidth;
+    var left = x + 12;
+    if (left + tw > wrap.width) left = Math.max(0, x - tw - 12);
+    tooltip.style.left = left + "px";
+    tooltip.style.top = (y - 10) + "px";
+  }
+  function hideTip() { tooltip.style.display = "none"; }
+
+  render();
+
+  var btn = document.getElementById("toggleTheme");
+  function setTheme(t) {
+    document.body.setAttribute("data-theme", t);
+    btn.textContent = t === "dark" ? "Modo claro" : "Modo oscuro";
+  }
+  if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) setTheme("dark");
+  btn.addEventListener("click", function () {
+    setTheme(document.body.getAttribute("data-theme") === "dark" ? "light" : "dark");
+  });
+})();
+</script>
+</body>
+</html>
