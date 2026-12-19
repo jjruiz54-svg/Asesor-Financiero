@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSPX y bolsas europeas — actualización al 18 de diciembre de 2026</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --text: #1a1a1a;
+    --muted: #555555;
+    --grid: #e2e2e2;
+    --card: #f7f7f7;
+    --europa: #eda100; /* color fijo Europa, modo claro */
+    --border: #cccccc;
+    --zero: #888888;
+  }
+  [data-theme="dark"] {
+    --bg: #121212;
+    --text: #f0f0f0;
+    --muted: #b8b8b8;
+    --grid: #333333;
+    --card: #1e1e1e;
+    --europa: #c98500; /* color fijo Europa, modo oscuro */
+    --border: #444444;
+    --zero: #9a9a9a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 24px;
+    transition: background 0.2s, color 0.2s;
+  }
+  .wrap { max-width: 900px; margin: 0 auto; min-width: 0; }
+  h1 { font-size: 1.3rem; margin-bottom: 4px; }
+  h2 { font-size: 1.05rem; margin: 28px 0 4px; }
+  .subtitle { color: var(--muted); font-size: 0.85rem; margin: 0 0 14px; line-height: 1.4; }
+  code { word-break: break-all; }
+  .toolbar { display: flex; justify-content: flex-end; margin-bottom: 12px; }
+  button#theme-toggle {
+    background: var(--card); color: var(--text); border: 1px solid var(--border);
+    border-radius: 6px; padding: 6px 12px; cursor: pointer; font-size: 0.85rem;
+  }
+  .chart-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .chart-container { position: relative; }
+  svg { width: 100%; height: auto; display: block; }
+  .axis-label { font-size: 11px; fill: var(--muted); }
+  .cat-label { font-size: 12px; fill: var(--text); }
+  .panel-title { font-size: 12px; font-weight: 600; fill: var(--text); }
+  .gridline { stroke: var(--grid); stroke-width: 1; }
+  .zeroline { stroke: var(--zero); stroke-width: 1.5; }
+  .refline { stroke: var(--zero); stroke-width: 1; stroke-dasharray: 4 3; }
+  .line-europa { fill: none; stroke: var(--europa); stroke-width: 3; }
+  .line-europa-thin { fill: none; stroke: var(--europa); stroke-width: 2.5; }
+  .point { fill: var(--europa); stroke: var(--bg); stroke-width: 1.5; cursor: pointer; }
+  .bar { fill: var(--europa); cursor: pointer; }
+  .point:focus, .bar:focus { outline: none; stroke: var(--text); stroke-width: 2.5; }
+  .direct-label, .annotation {
+    paint-order: stroke; stroke: var(--card); stroke-width: 4px; stroke-linejoin: round;
+  }
+  .direct-label { font-size: 12px; font-weight: 600; fill: var(--text); }
+  .annotation { font-size: 11px; fill: var(--muted); }
+  .legend { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 0.85rem; color: var(--text); }
+  .legend-swatch { width: 14px; height: 14px; border-radius: 3px; background: var(--europa); display: inline-block; flex: 0 0 auto; }
+  .tooltip {
+    position: absolute; background: var(--text); color: var(--bg); padding: 6px 10px; border-radius: 6px;
+    font-size: 0.78rem; pointer-events: none; opacity: 0; transition: opacity 0.1s; white-space: normal;
+    max-width: 320px; z-index: 10; line-height: 1.35;
+  }
+  table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 0.85rem; }
+  caption { text-align: left; font-weight: 600; margin-bottom: 8px; color: var(--text); }
+  th, td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--card); }
+  td.num { text-align: right; white-space: nowrap; }
+  .note { font-size: 0.78rem; color: var(--muted); margin-top: 10px; line-height: 1.4; }
+  /* Pantallas angostas: la tabla se desplaza dentro de su recuadro, sin scroll horizontal de la página */
+  @media (max-width: 640px) {
+    body { padding: 12px; }
+    .chart-card { padding: 10px; }
+    table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .tooltip { max-width: 220px; }
+  }
+</style>
+</head>
+<body data-theme="light">
+<div class="wrap">
+  <div class="toolbar">
+    <button id="theme-toggle" type="button" onclick="toggleTheme()">Modo oscuro</button>
+  </div>
+
+  <h1>CSPX y bolsas europeas — actualización al 18 de diciembre de 2026</h1>
+  <p class="subtitle">
+    Ficha asociada: <code>2026-12-18-cspx-actualizacion.md</code>. Mercado: Europa (CSPX es un vehículo UCITS listado en bolsas europeas;
+    su subyacente es el S&amp;P 500). Fecha de corte: 2026-12-18 (cierre) para los índices europeos; 2026-12-17 para el NAV de CSPX
+    (el NAV del 18-dic no está verificado). Base de comparación semanal: ficha del 12-dic (cierres del 11-dic; NAV del 10-dic).
+  </p>
+
+  <!-- Gráfico 1: NAV de CSPX -->
+  <h2>1. NAV de CSPX (USD), 28 jul – 17 dic 2026</h2>
+  <p class="subtitle">
+    NAV oficial del fondo (comparación NAV con NAV). Eje X proporcional al tiempo. Doce puntos, todos publicados por las fuentes
+    (sin interpolación ni estimación); la línea recta entre puntos es una ayuda visual y no representa valores diarios intermedios.
+    Fin de octubre = NAV del 29-oct. Las fechas 4, 8, 9, 10 y 16 dic se omiten del eje para evitar superposición (ver tabla y tooltips).
+  </p>
+  <div class="chart-card">
+    <div class="chart-container" id="c1">
+      <svg id="chart1" viewBox="0 0 760 400" role="img"
+        aria-label="Gráfico de línea del NAV de CSPX: 799,98 USD el 28 de julio, 842,85 el 9 de octubre, 761,49 el 10 de diciembre, mínimo de 753,83 el 16 de diciembre y 777,89 USD el 17 de diciembre de 2026, un 2,15% más que el 10 de diciembre y un 7,71% menos que el 9 de octubre"></svg>
+      <div class="tooltip" id="tip1" role="status" aria-live="polite"></div>
+    </div>
+    <div class="legend">
+      <span class="legend-swatch" aria-hidden="true"></span>
+      <span>CSPX — Europa (NAV oficial del fondo, USD)</span>
+    </div>
+  </div>
+  <table>
+    <caption>Tabla de datos del gráfico 1 — vista alternativa</caption>
+    <thead><tr><th>Fecha</th><th>NAV (USD)</th><th>Variación vs. punto anterior</th><th>Fuente</th></tr></thead>
+    <tbody id="tbody1"></tbody>
+  </table>
+
+  <!-- Gráfico 2: variación semanal -->
+  <h2>2. Variación de la semana: 11 → 18 de diciembre de 2026 (%)</h2>
+  <p class="subtitle">
+    Cálculo propio: último valor / valor base − 1. Índices: cierre del 18-dic frente al del 11-dic. CSPX: NAV del 17-dic frente al del
+    10-dic (últimos NAV verificados). CSPX en EUR es una conversión aproximada con el tipo de referencia del BCE (1,0855 el 10-dic y
+    1,0711 el 17-dic). Etiquetas directas en CSPX (USD y EUR), el índice que más sube y el que más cae; el resto de cifras, en la tabla
+    y al pasar el cursor.
+  </p>
+  <div class="chart-card">
+    <div class="chart-container" id="c2">
+      <svg id="chart2" viewBox="0 0 760 360" role="img"
+        aria-label="Gráfico de barras horizontales con la variación semanal: CSPX en USD +2,15%, CSPX en EUR +3,53%, Euro Stoxx 50 +0,74%, DAX +0,59%, CAC 40 -0,92%, FTSE 100 -0,98%, IBEX 35 -0,20%"></svg>
+      <div class="tooltip" id="tip2" role="status" aria-live="polite"></div>
+    </div>
+    <div class="legend">
+      <span class="legend-swatch" aria-hidden="true"></span>
+      <span>Europa — variación % de la semana (cálculo propio)</span>
+    </div>
+  </div>
+  <table>
+    <caption>Tabla de datos del gráfico 2 — vista alternativa</caption>
+    <thead><tr><th>Instrumento</th><th>Base (fecha)</th><th>Último valor (fecha)</th><th>Variación</th><th>Fuente del último valor</th></tr></thead>
+    <tbody id="tbody2"></tbody>
+  </table>
+
+  <!-- Gráfico 3: recorrido base 100 en gráficos pequeños -->
+  <h2>3. Recorrido desde el 9 de octubre, base 100 = 9-oct-2026 (gráficos pequeños en paralelo)</h2>
+  <p class="subtitle">
+    Cada panel es un instrumento con la misma escala vertical (base 100), para comparar sin doble eje. Cinco puntos por panel:
+    9-oct, fin de octubre (30-oct), fin de noviembre (30-nov), 11-dic y 18-dic. En CSPX, fin de octubre = NAV del 29-oct, "11 dic" =
+    NAV del 10-dic y "18 dic" = NAV del 17-dic. Eje X por categorías (no proporcional al tiempo). Etiqueta directa en el último valor.
+  </p>
+  <div class="chart-card">
+    <div class="chart-container" id="c3">
+      <svg id="chart3" viewBox="0 0 760 440" role="img"
+        aria-label="Seis gráficos pequeños en base 100 al 9 de octubre. Último valor: CSPX 92,29; Euro Stoxx 50 99,08; DAX 101,44; CAC 40 104,50; FTSE 100 101,26; IBEX 35 99,84"></svg>
+      <div class="tooltip" id="tip3" role="status" aria-live="polite"></div>
+    </div>
+    <div class="legend">
+      <span class="legend-swatch" aria-hidden="true"></span>
+      <span>Europa — nivel indexado (9-oct-2026 = 100, cálculo propio)</span>
+    </div>
+  </div>
+  <table>
+    <caption>Tabla de datos del gráfico 3 — vista alternativa (niveles y base 100)</caption>
+    <thead><tr><th>Instrumento</th><th>9-oct</th><th>Fin oct</th><th>Fin nov</th><th>11-dic</th><th>18-dic</th><th>Fuentes</th></tr></thead>
+    <tbody id="tbody3"></tbody>
+  </table>
+
+  <p class="note">
+    Nota de integridad: todas las cifras están citadas en la ficha <code>2026-12-18-cspx-actualizacion.md</code> (y, para los puntos
+    anteriores al 11-dic, en las fichas previas). Las variaciones porcentuales, los niveles en base 100 y la conversión de CSPX a euros son
+    cálculo propio. No se representan el NAV del 18-dic (788,63 USD en una fuente no fiable), el EUR/USD del 18-dic ni el cierre del
+    FTSE 100 de BBN Times (10.707,22), por no estar verificados o ser discrepantes; se usa el FTSE 100 de Investing.com / Yahoo Finance
+    (10.684,84). El STOXX Europe 600 se omite del gráfico porque su base procede de una fuente secundaria. Salvo el FTSE 100 y los NAV de
+    BlackRock, la mayoría de los cierres proceden de fuentes fuera de la lista de confianza del sub-agente (AD HOC NEWS, dpa-AFX,
+    aktiencheck.de, Zonebourse, BFM Bourse, PressDigital, Cbonds) y quedan pendientes de confirmación con fuente primaria.
+    Material educativo; no es asesoría financiera.
+  </p>
+</div>
+
+<script>
+const svgNS = "http://www.w3.org/2000/svg";
+function el(tag, attrs) {
+  const e = document.createElementNS(svgNS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  return e;
+}
+function fmt(v, d) { return v.toLocaleString("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: true }); }
+function pct(v) { return (v >= 0 ? "+" : "−") + fmt(Math.abs(v), 2) + "%"; }
+
+function attachTip(node, svg, W, H, container, tooltip, text, ax, ay) {
+  function show(evt) {
+    const rect = container.getBoundingClientRect();
+    let px, py;
+    if (evt && evt.type !== "focus" && evt.clientX !== undefined) {
+      px = evt.clientX - rect.left; py = evt.clientY - rect.top;
+    } else {
+      const sr = svg.getBoundingClientRect();
+      px = (ax / W) * sr.width; py = (ay / H) * sr.height;
+    }
+    tooltip.textContent = text;
+    tooltip.style.opacity = 1;
+    const tw = tooltip.offsetWidth, th = tooltip.offsetHeight;
+    tooltip.style.left = Math.max(0, Math.min(px + 12, rect.width - tw)) + "px";
+    tooltip.style.top = Math.max(0, py - th - 8) + "px";
+  }
+  function hide() { tooltip.style.opacity = 0; }
+  node.addEventListener("mousemove", show);
+  node.addEventListener("focus", show);
+  node.addEventListener("mouseleave", hide);
+  node.addEventListener("blur", hide);
+}
+
+/* ---------- Gráfico 1: NAV de CSPX ---------- */
+const nav = [
+  { date: "2026-07-28", label: "28 jul", day: 0,   value: 799.98,   axis: true,  source: "Investing.com, 2026-07-28 (vía ficha 2026-07-29)" },
+  { date: "2026-08-26", label: "26 ago", day: 29,  value: 827.2152, axis: true,  source: "Cbonds, 2026-08-26" },
+  { date: "2026-09-24", label: "24 sep", day: 58,  value: 830.9652, axis: true,  source: "iShares / BlackRock, 2026-09-24" },
+  { date: "2026-10-09", label: "9 oct",  day: 73,  value: 842.85,   axis: true,  source: "iShares / BlackRock, 2026-10-09" },
+  { date: "2026-10-29", label: "29 oct", day: 93,  value: 833.153,  axis: true,  source: "Aviso de NAV (RNS) vía 6ix.com, 2026-10-29" },
+  { date: "2026-11-30", label: "30 nov", day: 125, value: 793.30,   axis: true,  source: "iShares / BlackRock Suiza, 2026-11-30" },
+  { date: "2026-12-04", label: "4 dic",  day: 129, value: 788.47,   axis: false, source: "iShares / BlackRock Suiza, 2026-12-04" },
+  { date: "2026-12-08", label: "8 dic",  day: 133, value: 784.206,  axis: false, source: "Aviso de NAV (RNS) vía 6ix.com, 2026-12-08" },
+  { date: "2026-12-09", label: "9 dic",  day: 134, value: 784.32,   axis: false, source: "iShares / BlackRock Sudáfrica, 2026-12-09" },
+  { date: "2026-12-10", label: "10 dic", day: 135, value: 761.49,   axis: false, source: "iShares / BlackRock y London Stock Exchange, 2026-12-10 (base semanal)" },
+  { date: "2026-12-16", label: "16 dic", day: 141, value: 753.83,   axis: false, source: "Cbonds, 2026-12-16 (fuera de la lista)" },
+  { date: "2026-12-17", label: "17 dic", day: 142, value: 777.89,   axis: true,  source: "BlackRock; TradingView, 2026-12-17" }
+];
+(function () {
+  const svg = document.getElementById("chart1");
+  const container = document.getElementById("c1");
+  const tooltip = document.getElementById("tip1");
+  const W = 760, H = 400, mL = 70, mR = 150, mT = 30, mB = 50;
+  const pW = W - mL - mR, pH = H - mT - mB;
+  const minV = 740, maxV = 850, maxDay = 142;
+  const x = d => mL + (d.day / maxDay) * pW;
+  const y = v => mT + pH - ((v - minV) / (maxV - minV)) * pH;
+
+  // Único eje Y con cuadrícula
+  for (let v = minV; v <= maxV; v += 20) {
+    svg.appendChild(el("line", { x1: mL, x2: W - mR, y1: y(v), y2: y(v), class: "gridline" }));
+    const t = el("text", { x: mL - 8, y: y(v) + 4, "text-anchor": "end", class: "axis-label" });
+    t.textContent = v + " USD";
+    svg.appendChild(t);
+  }
+  // Etiquetas del eje X (solo fechas sin riesgo de superposición)
+  nav.forEach(d => {
+    if (!d.axis) return;
+    const t = el("text", { x: x(d), y: H - mB + 20, "text-anchor": "middle", class: "axis-label" });
+    t.textContent = d.label;
+    svg.appendChild(t);
+  });
+  // Línea
+  let p = "";
+  nav.forEach((d, i) => { p += (i ? "L" : "M") + x(d) + "," + y(d.value) + " "; });
+  svg.appendChild(el("path", { d: p, class: "line-europa" }));
+  // Puntos con tooltip
+  nav.forEach((d, i) => {
+    const prev = i ? nav[i - 1] : null;
+    const chg = prev ? (d.value / prev.value - 1) * 100 : null;
+    const txt = d.label + " 2026: " + fmt(d.value, 2) + " USD" +
+      (chg !== null ? " (" + pct(chg) + " vs. " + prev.label + ")" : "") + " — " + d.source;
+    const c = el("circle", { cx: x(d), cy: y(d.value), r: 5, class: "point", tabindex: 0, "aria-label": txt });
+    attachTip(c, svg, W, H, container, tooltip, txt, x(d), y(d.value));
+    svg.appendChild(c);
+  });
+  // Etiquetas directas selectivas: inicio (debajo), 9 oct (encima), mínimo 16 dic (debajo) y último dato (a la derecha)
+  const first = nav[0], base = nav[3], wbase = nav[9], low = nav[10], last = nav[11];
+  let t = el("text", { x: x(first), y: y(first.value) + 22, "text-anchor": "start", class: "direct-label" });
+  t.textContent = fmt(first.value, 2) + " USD";
+  svg.appendChild(t);
+  t = el("text", { x: x(base), y: y(base.value) - 14, "text-anchor": "middle", class: "direct-label" });
+  t.textContent = "9 oct: " + fmt(base.value, 2) + " USD";
+  svg.appendChild(t);
+  t = el("text", { x: x(low), y: y(low.value) + 26, "text-anchor": "middle", class: "direct-label" });
+  t.textContent = "Mín. 16 dic: " + fmt(low.value, 2) + " USD";
+  svg.appendChild(t);
+  t = el("text", { x: x(last) + 12, y: y(last.value) + 4, "text-anchor": "start", class: "direct-label" });
+  t.textContent = "17 dic: " + fmt(last.value, 2) + " USD";
+  svg.appendChild(t);
+  t = el("text", { x: x(last) + 12, y: y(last.value) + 21, "text-anchor": "start", class: "annotation" });
+  t.textContent = pct((last.value / wbase.value - 1) * 100) + " vs. 10 dic";
+  svg.appendChild(t);
+  t = el("text", { x: x(last) + 12, y: y(last.value) + 36, "text-anchor": "start", class: "annotation" });
+  t.textContent = pct((last.value / base.value - 1) * 100) + " vs. 9 oct";
+  svg.appendChild(t);
+
+  // Tabla
+  const tb = document.getElementById("tbody1");
+  nav.forEach((d, i) => {
+    const prev = i ? nav[i - 1] : null;
+    const chg = prev ? (d.value / prev.value - 1) * 100 : null;
+    const tr = document.createElement("tr");
+    tr.innerHTML = "<td>" + d.date + "</td><td class='num'>" + fmt(d.value, 2) + "</td><td class='num'>" +
+      (chg !== null ? pct(chg) + " (cálculo propio)" : "—") + "</td><td>" + d.source + "</td>";
+    tb.appendChild(tr);
+  });
+})();
+
+/* ---------- Gráfico 2: variación semanal ---------- */
+const chg = [
+  { name: "CSPX (NAV, USD)",    base: 761.49,          baseDate: "2026-12-10", last: 777.89,          lastDate: "2026-12-17", dec: 2, source: "BlackRock; TradingView, 2026-12-17" },
+  { name: "CSPX (EUR, aprox.)", base: 761.49 / 1.0855, baseDate: "2026-12-10", last: 777.89 / 1.0711, lastDate: "2026-12-17", dec: 2, source: "Cálculo propio: NAV / tipo de referencia BCE (1,0855 el 10-dic; 1,0711 el 17-dic, FMI / réplica BCE)" },
+  { name: "Euro Stoxx 50", base: 6075.43,  baseDate: "2026-12-11", last: 6120.59,  lastDate: "2026-12-18", dec: 2, source: "AD HOC NEWS; dpa-AFX vía ariva.de / finanzen.net, 2026-12-18" },
+  { name: "DAX",           base: 25315.60, baseDate: "2026-12-11", last: 25464.88, lastDate: "2026-12-18", dec: 2, source: "aktiencheck.de (Xetra-Schluss), 2026-12-18" },
+  { name: "CAC 40",        base: 8230.29,  baseDate: "2026-12-11", last: 8154.31,  lastDate: "2026-12-18", dec: 2, source: "Zonebourse; BFM Bourse; Upside, 2026-12-18" },
+  { name: "FTSE 100",      base: 10790.92, baseDate: "2026-12-11", last: 10684.84, lastDate: "2026-12-18", dec: 2, source: "Investing.com; Yahoo Finance, 2026-12-18" },
+  { name: "IBEX 35",       base: 19042.40, baseDate: "2026-12-11", last: 19003.50, lastDate: "2026-12-18", dec: 2, source: "El Periódico de Ceuta; PressDigital; ON ECONOMIA, 2026-12-18" }
+];
+chg.forEach(d => { d.pct = (d.last / d.base - 1) * 100; });
+(function () {
+  const svg = document.getElementById("chart2");
+  const container = document.getElementById("c2");
+  const tooltip = document.getElementById("tip2");
+  const W = 760, H = 360, mL = 170, mR = 30, mT = 15, mB = 45;
+  const pW = W - mL - mR, pH = H - mT - mB;
+  const minP = -2, maxP = 5;
+  const x = v => mL + ((v - minP) / (maxP - minP)) * pW;
+  const rowH = pH / chg.length, barH = 24;
+
+  // Único eje de valores (horizontal) con cuadrícula
+  for (let v = minP; v <= maxP + 1e-9; v += 1) {
+    const isZero = Math.abs(v) < 1e-9;
+    svg.appendChild(el("line", { x1: x(v), x2: x(v), y1: mT, y2: mT + pH, class: isZero ? "zeroline" : "gridline" }));
+    const t = el("text", { x: x(v), y: mT + pH + 18, "text-anchor": "middle", class: "axis-label" });
+    t.textContent = isZero ? "0%" : (v > 0 ? "+" : "−") + Math.abs(v) + "%";
+    svg.appendChild(t);
+  }
+
+  // Etiquetas directas selectivas: CSPX USD, CSPX EUR, índice con mayor subida e índice con mayor caída
+  let maxIdx = 2, minIdx = 2;
+  for (let i = 2; i < chg.length; i++) {
+    if (chg[i].pct > chg[maxIdx].pct) maxIdx = i;
+    if (chg[i].pct < chg[minIdx].pct) minIdx = i;
+  }
+  const labelled = new Set([0, 1, maxIdx, minIdx]);
+
+  chg.forEach((d, i) => {
+    const cy = mT + i * rowH + rowH / 2;
+    const x0 = x(0), x1 = x(d.pct);
+    const n = el("text", { x: mL - 10, y: cy + 4, "text-anchor": "end", class: "cat-label" });
+    n.textContent = d.name;
+    svg.appendChild(n);
+    const txt = d.name + ": " + fmt(d.base, d.dec) + " (" + d.baseDate + ") → " + fmt(d.last, d.dec) + " (" + d.lastDate + "), " +
+      pct(d.pct) + " — " + d.source;
+    const r = el("rect", { x: Math.min(x0, x1), y: cy - barH / 2, width: Math.max(1, Math.abs(x1 - x0)), height: barH,
+      rx: 2, class: "bar", tabindex: 0, "aria-label": txt });
+    attachTip(r, svg, W, H, container, tooltip, txt, Math.min(x0, x1), cy);
+    svg.appendChild(r);
+    // Etiqueta directa fuera del extremo de la barra (derecha si sube, izquierda si cae)
+    if (labelled.has(i)) {
+      const pos = d.pct >= 0;
+      const l = el("text", { x: pos ? x1 + 6 : x1 - 6, y: cy + 4, "text-anchor": pos ? "start" : "end", class: "direct-label" });
+      l.textContent = pct(d.pct);
+      svg.appendChild(l);
+    }
+  });
+
+  const tb = document.getElementById("tbody2");
+  chg.forEach(d => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = "<td>" + d.name + "</td><td class='num'>" + fmt(d.base, d.dec) + " (" + d.baseDate + ")</td><td class='num'>" +
+      fmt(d.last, d.dec) + " (" + d.lastDate + ")</td><td class='num'>" + pct(d.pct) + "</td><td>" + d.source + "</td>";
+    tb.appendChild(tr);
+  });
+})();
+
+/* ---------- Gráfico 3: base 100 en gráficos pequeños ---------- */
+const series = [
+  { name: "CSPX (NAV, USD)", vals: [842.85, 833.153, 793.30, 761.49, 777.89], dates: ["9 oct", "29 oct", "30 nov", "10 dic", "17 dic"],
+    src: "iShares / BlackRock (9-oct, 30-nov, 10-dic); RNS vía 6ix.com (29-oct); BlackRock / TradingView (17-dic)" },
+  { name: "Euro Stoxx 50", vals: [6177.37, 6131.31, 6092.09, 6075.43, 6120.59], dates: ["9 oct", "30 oct", "30 nov", "11 dic", "18 dic"],
+    src: "finanzen (9-oct); AD HOC NEWS / finanzen.net (30-oct, 30-nov); dpa-AFX vía ariva.de (11-dic); AD HOC NEWS / dpa-AFX (18-dic)" },
+  { name: "DAX", vals: [25102.34, 25818.21, 25373.68, 25315.60, 25464.88], dates: ["9 oct", "30 oct", "30 nov", "11 dic", "18 dic"],
+    src: "ms-aktuell (9-oct); dpa-AFX vía ariva.de / finanzen (30-oct, 30-nov, 11-dic); aktiencheck.de (18-dic)" },
+  { name: "CAC 40", vals: [7803.33, 7969.42, 8150.11, 8230.29, 8154.31], dates: ["9 oct", "30 oct", "30 nov", "11 dic", "18 dic"],
+    src: "BFM Bourse / Boursorama (9-oct); BFM Bourse / Zonebourse (30-oct); BFM Bourse / Investing.com (30-nov); Zonebourse / ABC Bourse (11-dic); Zonebourse / BFM Bourse (18-dic)" },
+  { name: "FTSE 100", vals: [10552.05, 10729.78, 10695.16, 10790.92, 10684.84], dates: ["9 oct", "30 oct", "30 nov", "11 dic", "18 dic"],
+    src: "Yahoo Finance / LSE (9-oct); Reuters vía Euronext (30-oct); Investing.com (30-nov); Reuters vía Wisevoter / Share Talk (11-dic); Investing.com / Yahoo Finance (18-dic)" },
+  { name: "IBEX 35", vals: [19033.10, 18652.90, 19394.10, 19042.40, 19003.50], dates: ["9 oct", "30 oct", "30 nov", "11 dic", "18 dic"],
+    src: "El Periódico de Ceuta / OKDiario (9-oct); Estrategias de Inversión / JKN (30-oct); Yahoo Finance (30-nov); Bolsamanía / Teleceuta (11-dic); El Periódico de Ceuta / PressDigital (18-dic)" }
+];
+(function () {
+  const svg = document.getElementById("chart3");
+  const container = document.getElementById("c3");
+  const tooltip = document.getElementById("tip3");
+  const W = 760, H = 440;
+  const cols = 3, rows = 2, cellW = W / cols, cellH = H / rows;
+  const pL = 40, pR = 26, pT = 34, pB = 36;
+  const minV = 85, maxV = 110;
+  const xLabels = ["9 oct", "fin oct", "fin nov", "11 dic", "18 dic"];
+  const nPts = xLabels.length;
+
+  series.forEach((s, k) => {
+    const ox = (k % cols) * cellW, oy = Math.floor(k / cols) * cellH;
+    const pw = cellW - pL - pR, ph = cellH - pT - pB;
+    const x = i => ox + pL + (i / (nPts - 1)) * pw;
+    const y = v => oy + pT + ph - ((v - minV) / (maxV - minV)) * ph;
+    const idx = s.vals.map(v => (v / s.vals[0]) * 100);
+
+    const title = el("text", { x: ox + pL, y: oy + 18, "text-anchor": "start", class: "panel-title" });
+    title.textContent = s.name;
+    svg.appendChild(title);
+
+    // Eje Y compartido (misma escala en todos los paneles)
+    [85, 90, 95, 100, 105, 110].forEach(v => {
+      svg.appendChild(el("line", { x1: ox + pL, x2: ox + pL + pw, y1: y(v), y2: y(v), class: v === 100 ? "refline" : "gridline" }));
+      const t = el("text", { x: ox + pL - 6, y: y(v) + 4, "text-anchor": "end", class: "axis-label" });
+      t.textContent = v;
+      svg.appendChild(t);
+    });
+    xLabels.forEach((lab, i) => {
+      const t = el("text", { x: x(i), y: oy + pT + ph + 16, "text-anchor": i === 0 ? "start" : "middle", class: "axis-label" });
+      t.textContent = lab;
+      svg.appendChild(t);
+    });
+
+    let p = "";
+    idx.forEach((v, i) => { p += (i ? "L" : "M") + x(i) + "," + y(v) + " "; });
+    svg.appendChild(el("path", { d: p, class: "line-europa-thin" }));
+
+    idx.forEach((v, i) => {
+      const txt = s.name + " — " + s.dates[i] + ": " + fmt(s.vals[i], 2) + " (base 100: " + fmt(v, 2) + ")";
+      const c = el("circle", { cx: x(i), cy: y(v), r: 4, class: "point", tabindex: 0, "aria-label": txt });
+      attachTip(c, svg, W, H, container, tooltip, txt, x(i), y(v));
+      svg.appendChild(c);
+    });
+
+    // Etiqueta directa del último valor: debajo si el último tramo baja, encima si sube
+    const lastV = idx[nPts - 1], prevV = idx[nPts - 2];
+    const down = lastV < prevV;
+    const l = el("text", { x: x(nPts - 1), y: down ? y(lastV) + 17 : y(lastV) - 9, "text-anchor": "end", class: "direct-label" });
+    l.textContent = fmt(lastV, 2);
+    svg.appendChild(l);
+  });
+
+  const tb = document.getElementById("tbody3");
+  series.forEach(s => {
+    const tr = document.createElement("tr");
+    let cells = "<td>" + s.name + "</td>";
+    s.vals.forEach((v, i) => {
+      cells += "<td class='num'>" + fmt(v, 2) + " (" + s.dates[i] + ")<br>base 100: " + fmt((v / s.vals[0]) * 100, 2) + "</td>";
+    });
+    cells += "<td>" + s.src + "</td>";
+    tr.innerHTML = cells;
+    tb.appendChild(tr);
+  });
+})();
+
+function setTheme(theme) {
+  document.body.setAttribute("data-theme", theme);
+  document.getElementById("theme-toggle").textContent = theme === "dark" ? "Modo claro" : "Modo oscuro";
+}
+function toggleTheme() { setTheme(document.body.getAttribute("data-theme") === "light" ? "dark" : "light"); }
+if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) setTheme("dark");
+</script>
+</body>
+</html>

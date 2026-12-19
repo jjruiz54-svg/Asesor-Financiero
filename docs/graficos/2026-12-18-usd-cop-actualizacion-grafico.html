@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>USD/COP — TRM oficial del 9 de octubre al 19 de diciembre de 2026 (corte 2026-12-18)</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --text: #1a1a1a;
+    --grid: #e2e2e2;
+    --serie-colombia: #2a78d6;
+    --tooltip-bg: #ffffff;
+    --tooltip-border: #2a78d6;
+    --table-header: #f2f2f2;
+    --muted: #555555;
+    --event: #6b6b6b;
+    --highlight: #eef4fc;
+  }
+  [data-theme="dark"] {
+    --bg: #12161c;
+    --text: #eaeaea;
+    --grid: #2c333d;
+    --serie-colombia: #3987e5;
+    --tooltip-bg: #1c222b;
+    --tooltip-border: #3987e5;
+    --table-header: #1c222b;
+    --muted: #aab0ba;
+    --event: #9aa1ab;
+    --highlight: #18222f;
+  }
+  * { box-sizing: border-box; }
+  html, body { overflow-x: hidden; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    margin: 0;
+    padding: 1.5rem;
+    transition: background 0.2s, color 0.2s;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; }
+  h1 { font-size: 1.15rem; margin-bottom: 0.2rem; }
+  code { overflow-wrap: anywhere; }
+  .subtitle { font-size: 0.85rem; color: var(--muted); margin-bottom: 1rem; line-height: 1.4; }
+  .toolbar { display: flex; justify-content: flex-end; margin-bottom: 0.5rem; }
+  button.theme-toggle {
+    background: transparent;
+    border: 1px solid var(--muted);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 0.35rem 0.7rem;
+    cursor: pointer;
+    font-size: 0.8rem;
+  }
+  svg { width: 100%; height: auto; display: block; }
+  .axis-label { font-size: 11px; fill: var(--muted); }
+  .grid-line { stroke: var(--grid); stroke-width: 1; }
+  .line-colombia { fill: none; stroke: var(--serie-colombia); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+  .line-gap { fill: none; stroke: var(--serie-colombia); stroke-width: 1.5; stroke-dasharray: 3 5; opacity: 0.7; }
+  .point-colombia { fill: var(--serie-colombia); stroke: var(--bg); stroke-width: 1.5; cursor: pointer; }
+  .point-colombia:focus { outline: none; stroke: var(--text); stroke-width: 2; }
+  .point-label { font-size: 11px; fill: var(--text); font-weight: 600; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
+  .event-line { stroke: var(--event); stroke-width: 1; stroke-dasharray: 4 4; }
+  .event-label { font-size: 11px; fill: var(--event); paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
+  .base-line { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 3; opacity: 0.8; }
+  .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1rem; margin: 0.5rem 0 1rem 0; font-size: 0.85rem; }
+  .legend-item { display: inline-flex; align-items: center; gap: 0.4rem; }
+  .legend-swatch { width: 14px; height: 14px; border-radius: 3px; background: var(--serie-colombia); display: inline-block; }
+  .legend-gap { width: 18px; height: 0; border-top: 2px dashed var(--serie-colombia); opacity: 0.7; display: inline-block; }
+  .legend-dash { width: 18px; height: 0; border-top: 1px dashed var(--event); display: inline-block; }
+  .legend-dot { width: 18px; height: 0; border-top: 1px dotted var(--muted); display: inline-block; }
+  .tooltip {
+    position: absolute;
+    background: var(--tooltip-bg);
+    border: 1px solid var(--tooltip-border);
+    border-radius: 6px;
+    padding: 0.4rem 0.6rem;
+    font-size: 0.78rem;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.1s;
+    white-space: nowrap;
+    z-index: 10;
+    color: var(--text);
+  }
+  table { width: 100%; border-collapse: collapse; margin-top: 1.2rem; font-size: 0.85rem; }
+  caption { text-align: left; font-size: 0.85rem; color: var(--muted); margin-bottom: 0.4rem; }
+  th, td { border: 1px solid var(--grid); padding: 0.45rem 0.6rem; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  td:last-child, th:last-child { text-align: left; }
+  th { background: var(--table-header); }
+  tr.key-point td { background: var(--highlight); font-weight: 600; }
+  .note { font-size: 0.78rem; color: var(--muted); margin-top: 0.8rem; line-height: 1.4; }
+  .chart-container { position: relative; }
+  /* Tablas desplazables dentro de su recuadro en pantallas angostas (sin scroll horizontal de la página) */
+  @media (max-width: 640px) {
+    body { padding: 1rem; }
+    table { display: block; max-width: 100%; overflow-x: auto; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="toolbar">
+    <button class="theme-toggle" id="themeToggle" aria-label="Cambiar entre modo claro y oscuro">Modo oscuro</button>
+  </div>
+  <h1>USD/COP — TRM oficial del 9 de octubre al 19 de diciembre de 2026</h1>
+  <p class="subtitle">
+    Fecha de corte de datos: 2026-12-18 (viernes, último día hábil). Solo se grafican valores de TRM citados en la ficha
+    <code>2026-12-18-usd-cop-actualizacion.md</code> y en su ficha previa <code>2026-12-12-usd-cop-actualizacion.md</code>
+    (Superintendencia Financiera de Colombia, vía Portafolio y La República). El eje horizontal es proporcional al calendario.
+    <strong>Los tramos entre puntos son rectas de referencia visual, no cotizaciones interpoladas ni estimadas.</strong>
+    Los tramos discontinuos y finos (más de 4 días entre puntos) son huecos sin TRM verificada. El último punto (19-dic, $3.445,69)
+    es la TRM certificada el 18-dic, que rige del 19 al 21-dic. Líneas verticales discontinuas: decisiones de Banrep (30-oct y 18-dic),
+    Ley de Rescate (1er debate 4-dic, plenarias 16-dic) y alza de la Fed (9-dic). Línea punteada horizontal: base de la ficha previa
+    (TRM vigente el 12-dic, $3.507,07).
+  </p>
+  <div class="legend">
+    <span class="legend-item"><span class="legend-swatch" aria-hidden="true"></span>Colombia — TRM oficial USD/COP</span>
+    <span class="legend-item"><span class="legend-gap" aria-hidden="true"></span>Hueco sin datos verificados</span>
+    <span class="legend-item"><span class="legend-dash" aria-hidden="true"></span>Eventos (Banrep, Ley de Rescate, Fed)</span>
+    <span class="legend-item"><span class="legend-dot" aria-hidden="true"></span>Base 12-dic ($3.507,07)</span>
+  </div>
+  <div class="chart-container">
+    <svg id="chart" viewBox="0 0 820 440" role="img" aria-label="Gráfico de línea de la TRM oficial USD/COP entre el 9 de octubre y el 19 de diciembre de 2026. Parte de 3.218,75 pesos el 9 de octubre y cierra octubre en 3.182,99. En noviembre sube hasta un máximo de 3.630,89 el 26 y 27 de noviembre y cierra el mes en 3.498,46. En diciembre se mueve entre 3.486 y 3.531 hasta el 12 de diciembre, cuando la TRM es 3.507,07, y luego baja a 3.476,11 el 17, 3.459,43 el 18 y 3.445,69 vigente el 19 de diciembre, 1,75 por ciento por debajo de la base del 12 de diciembre."></svg>
+    <div class="tooltip" id="tooltip" role="status" aria-live="polite"></div>
+  </div>
+
+  <table>
+    <caption>Tabla de datos — TRM oficial USD/COP (vista alternativa al gráfico). Filas resaltadas: base de octubre, cierres de mes, máximo, base 12-dic y TRM vigente al 18 y 19-dic.</caption>
+    <thead>
+      <tr>
+        <th>Fecha de vigencia</th>
+        <th>TRM (COP/USD)</th>
+        <th>Variación vs. punto anterior</th>
+        <th>Fuente</th>
+      </tr>
+    </thead>
+    <tbody id="dataTableBody"></tbody>
+  </table>
+
+  <table>
+    <caption>Resumen de variaciones (cálculos del analista sobre TRM certificada por la Superintendencia Financiera)</caption>
+    <thead>
+      <tr><th>Comparación</th><th>Variación</th><th>Detalle</th></tr>
+    </thead>
+    <tbody>
+      <tr class="key-point"><td>19-dic vs. 12-dic (base)</td><td>−$61,38 (−1,75 %)</td><td>$3.445,69 frente a $3.507,07</td></tr>
+      <tr><td>18-dic vs. 12-dic</td><td>−$47,64 (−1,36 %)</td><td>$3.459,43 frente a $3.507,07</td></tr>
+      <tr><td>Semana: 18-dic vs. 11-dic</td><td>−$71,50 (−2,02 %)</td><td>$3.459,43 frente a $3.530,93 (Portafolio, 2026-12-18)</td></tr>
+      <tr><td>19-dic vs. máximo 26/27-nov</td><td>−$185,20 (−5,10 %)</td><td>$3.445,69 frente a $3.630,89</td></tr>
+      <tr><td>19-dic vs. 9-oct</td><td>+$226,94 (+7,05 %)</td><td>$3.445,69 frente a $3.218,75</td></tr>
+      <tr><td>YTD 2026 al 19-dic (vs. 31-dic-2025)</td><td>≈ −8,29 %</td><td>$3.445,69 frente a $3.757,08</td></tr>
+    </tbody>
+  </table>
+
+  <table>
+    <caption>Contexto (no graficado por tener otra escala; regla de un solo eje Y) — MSCI COLCAP, cierres verificados.</caption>
+    <thead>
+      <tr><th>Fecha</th><th>Puntos</th><th>Variación</th><th>Fuente</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>2026-10-08</td><td>2.525,90</td><td>Base de octubre</td><td>Valora Analitik, 2026-10-08</td></tr>
+      <tr><td>2026-11-30</td><td>2.419,10</td><td>−2,88 % en noviembre</td><td>Valora Analitik, 2026-11-30</td></tr>
+      <tr><td>2026-12-10</td><td>2.341,56</td><td>Base de comparación</td><td>Valora Analitik, 2026-12-10</td></tr>
+      <tr><td>2026-12-16</td><td>2.311,90</td><td>−1,14 % diario</td><td>Valora Analitik, 2026-12-16</td></tr>
+      <tr class="key-point"><td>2026-12-17</td><td>2.350,35</td><td>+1,66 % diario; +0,38 % vs. 10-dic (cálculo propio); YTD +13,65 %</td><td>Valora Analitik, 2026-12-17</td></tr>
+      <tr><td>2026-12-18</td><td>dato no verificado</td><td>—</td><td>—</td></tr>
+    </tbody>
+  </table>
+
+  <table>
+    <caption>Contexto de tasas y petróleo al corte</caption>
+    <thead>
+      <tr><th>Indicador</th><th>Valor</th><th>Detalle</th><th>Fuente</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Tasa Banrep</td><td>12,50 %</td><td>+25 pb el 18-dic; voto 4-2-1</td><td>Banco de la República, 2026-12-18</td></tr>
+      <tr><td>Fed (fondos federales)</td><td>4,00 %-4,25 %</td><td>Alza de 25 pb el 9-dic</td><td>Bloomberg Línea, 2026-12-09</td></tr>
+      <tr><td>Diferencial Banrep – Fed</td><td>≈ 825 pb</td><td>Cálculo propio (12,50 − 4,25)</td><td>Cálculo del analista</td></tr>
+      <tr><td>Cierre spot USD/COP 18-dic</td><td>$3.429,00</td><td>−$60,10 en la semana</td><td>Valora Analitik, 2026-12-18</td></tr>
+      <tr><td>Brent 18-dic</td><td>US$90,16</td><td>+0,56 % en el día</td><td>Valora Analitik, 2026-12-18</td></tr>
+    </tbody>
+  </table>
+
+  <p class="note">
+    Nota de integridad: todos los valores vienen de las fichas <code>bolsas/colombia/investigacion-activos/2026-12-18-usd-cop-actualizacion.md</code>
+    y <code>2026-12-12-usd-cop-actualizacion.md</code>, donde cada cifra tiene su fuente y fecha. No se estimaron ni interpolaron cifras.
+    Las TRM del 15 y 16-dic no se grafican porque no se verificaron con decimales en fuentes de confianza. La TRM del 19-dic se tomó del extracto
+    del portal de la Superintendencia Financiera devuelto por el buscador (el portal no se pudo abrir en esta sesión). Serie oficial completa:
+    https://suameca.banrep.gov.co. Contenido educativo; no es asesoría financiera.
+  </p>
+</div>
+
+<script>
+(function () {
+  var data = [
+    { date: "2026-10-09", value: 3218.75, source: "Portafolio / La República, 2026-10-09 (base de octubre)", key: true },
+    { date: "2026-10-10", value: 3194.44, source: "Portafolio, 2026-10-10 (vigente 10 al 13-oct)" },
+    { date: "2026-10-29", value: 3162.35, source: "Portafolio, 2026-10-30" },
+    { date: "2026-10-30", value: 3166.91, source: "La República / Portafolio, 2026-10-30" },
+    { date: "2026-10-31", value: 3182.99, source: "Portafolio, 2026-10-31 (cierre de octubre)", key: true },
+    { date: "2026-11-20", value: 3415.10, source: "Portafolio, 2026-11-21 (fecha inferida)" },
+    { date: "2026-11-25", value: 3592.03, source: "Portafolio / La República, 2026-11-26" },
+    { date: "2026-11-26", value: 3630.89, source: "La República / Portafolio, 2026-11-26 (máximo; vigente 26 y 27-nov)", key: true },
+    { date: "2026-11-27", value: 3630.89, source: "Portafolio, 2026-11-27 (misma TRM del 26-nov)" },
+    { date: "2026-11-28", value: 3498.46, source: "La República, 2026-11-28 (cierre de noviembre)", key: true },
+    { date: "2026-12-04", value: 3517.43, source: "Portafolio, 2026-12-05 (fecha inferida)" },
+    { date: "2026-12-05", value: 3523.12, source: "Portafolio, 2026-12-07 (fecha inferida; vigente 5 al 7-dic)" },
+    { date: "2026-12-08", value: 3490.52, source: "Portafolio, 2026-12-09 (vigente 8 y 9-dic)" },
+    { date: "2026-12-10", value: 3486.37, source: "Portafolio, 2026-12-11" },
+    { date: "2026-12-11", value: 3530.93, source: "Portafolio / La República, 2026-12-11" },
+    { date: "2026-12-12", value: 3507.07, source: "Superintendencia Financiera, 2026-12-11 (base; vigente 12 al 14-dic)", key: true },
+    { date: "2026-12-17", value: 3476.11, source: "La República, 2026-12-18" },
+    { date: "2026-12-18", value: 3459.43, source: "La República / Portafolio, 2026-12-18 (mínimo del mes)", key: true },
+    { date: "2026-12-19", value: 3445.69, source: "Superintendencia Financiera, 2026-12-18 (vigente 19 al 21-dic)", key: true }
+  ];
+  var baseRef = { date: "2026-12-12", value: 3507.07, label: "base 12-dic" };
+  // Eventos: Banrep 30-oct en la franja inferior (zona libre); los de diciembre en la franja superior derecha,
+  // donde la serie está por debajo (y > 130 px). Filas separadas 16 px y textos cortos para no cruzar la serie.
+  var events = [
+    { date: "2026-10-30", label: "Banrep mantiene 12,25 % (30-oct)", y: 372, anchor: "start" },
+    { date: "2026-12-04", label: "Ley de Rescate: 1er debate (4-dic)", y: 56, anchor: "start" },
+    { date: "2026-12-09", label: "Fed +25 pb (9-dic)", y: 72, anchor: "start" },
+    { date: "2026-12-16", label: "Plenarias (16-dic)", y: 88, anchor: "end" },
+    { date: "2026-12-18", label: "Banrep: 12,50 % (18-dic)", y: 104, anchor: "end" }
+  ];
+  var xTicks = ["2026-10-09", "2026-10-23", "2026-11-06", "2026-11-20", "2026-12-04", "2026-12-19"];
+
+  var svg = document.getElementById("chart");
+  var tooltip = document.getElementById("tooltip");
+  var tbody = document.getElementById("dataTableBody");
+  var ns = "http://www.w3.org/2000/svg";
+
+  var W = 820, H = 440, marginL = 70, marginR = 140, marginT = 40, marginB = 60;
+  var plotW = W - marginL - marginR;
+  var plotH = H - marginT - marginB;
+
+  function toTime(s) { var p = s.split("-"); return Date.UTC(+p[0], +p[1] - 1, +p[2]); }
+  var DAY = 86400000;
+  var t0 = toTime(data[0].date);
+  var t1 = toTime(data[data.length - 1].date);
+  var minV = 3100, maxV = 3700, stepV = 100;
+
+  function xScale(d) { return marginL + ((toTime(d) - t0) / (t1 - t0)) * plotW; }
+  function yScale(v) { return marginT + plotH - ((v - minV) / (maxV - minV)) * plotH; }
+  function fmt(v) { return v.toLocaleString("es-CO", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function shortDate(s) {
+    var p = s.split("-");
+    var m = { "10": "oct", "11": "nov", "12": "dic" }[p[1]] || p[1];
+    return (+p[2]) + "-" + m;
+  }
+  function el(name, attrs, text) {
+    var e = document.createElementNS(ns, name);
+    for (var k in attrs) { e.setAttribute(k, attrs[k]); }
+    if (text !== undefined) { e.textContent = text; }
+    svg.appendChild(e);
+    return e;
+  }
+  function signedMoney(v) { return (v >= 0 ? "+" : "−") + "$" + fmt(Math.abs(v)); }
+  function signedPct(v) { return (v >= 0 ? "+" : "−") + fmt(Math.abs(v)) + " %"; }
+
+  // Grid + único eje Y
+  for (var v = minV; v <= maxV; v += stepV) {
+    var y = yScale(v);
+    el("line", { x1: marginL, x2: W - marginR, y1: y, y2: y, "class": "grid-line" });
+    el("text", { x: marginL - 10, y: y + 4, "text-anchor": "end", "class": "axis-label" }, "$" + v.toLocaleString("es-CO"));
+  }
+  // Eje X
+  xTicks.forEach(function (d) {
+    el("text", { x: xScale(d), y: H - marginB + 20, "text-anchor": "middle", "class": "axis-label" }, shortDate(d));
+  });
+  el("text", { x: marginL + plotW / 2, y: H - marginB + 42, "text-anchor": "middle", "class": "axis-label" },
+    "Fecha de vigencia de la TRM (2026)");
+
+  // Línea horizontal de referencia: base 12-dic (se extiende a todo el ancho para comparar visualmente)
+  var yBase = yScale(baseRef.value);
+  el("line", { x1: marginL, x2: W - marginR, y1: yBase, y2: yBase, "class": "base-line" });
+
+  // Eventos
+  events.forEach(function (ev) {
+    var x = xScale(ev.date);
+    el("line", { x1: x, x2: x, y1: marginT, y2: marginT + plotH, "class": "event-line" });
+    var tx = ev.anchor === "start" ? x + 6 : x - 6;
+    el("text", { x: tx, y: ev.y, "text-anchor": ev.anchor, "class": "event-label" }, ev.label);
+  });
+
+  // Serie: tramos continuos (hasta 4 días) y discontinuos (huecos sin TRM verificada)
+  for (var i = 1; i < data.length; i++) {
+    var a = data[i - 1], b = data[i];
+    var gapDays = (toTime(b.date) - toTime(a.date)) / DAY;
+    el("path", {
+      d: "M" + xScale(a.date) + "," + yScale(a.value) + " L" + xScale(b.date) + "," + yScale(b.value),
+      "class": gapDays > 4 ? "line-gap" : "line-colombia"
+    });
+  }
+
+  // Etiquetas directas selectivas (posiciones fijadas para evitar superposiciones)
+  var labelSpec = {
+    "2026-10-09": { dx: 4, dy: -14, anchor: "start", text: "9-oct: $3.218,75" },
+    "2026-10-31": { dx: 8, dy: 20, anchor: "start", text: "Cierre oct.: $3.182,99" },
+    "2026-11-26": { dx: -6, dy: -12, anchor: "end", text: "Máx. 26-27 nov: $3.630,89" },
+    "2026-11-28": { dx: 8, dy: 27, anchor: "start", text: "Cierre nov.: $3.498,46" },
+    "2026-12-12": { dx: 6, dy: -29, anchor: "start", text: "Base 12-dic: $3.507,07" },
+    "2026-12-18": { dx: 19, dy: -6, anchor: "start", text: "18-dic: $3.459,43" },
+    "2026-12-19": { dx: 10, dy: 8, anchor: "start", text: "19-dic: $3.445,69" }
+  };
+
+  data.forEach(function (d, i) {
+    var x = xScale(d.date), y = yScale(d.value);
+    var prev = i > 0 ? data[i - 1].value : null;
+    var circle = el("circle", {
+      cx: x, cy: y, r: 5, "class": "point-colombia", tabindex: "0", role: "img",
+      "aria-label": d.date + ": $" + fmt(d.value) + " COP/USD"
+    });
+    function show() {
+      var delta = prev === null ? "" :
+        "<br>Var. vs. punto anterior: " + signedMoney(d.value - prev) + " (" + signedPct((d.value - prev) / prev * 100) + ")";
+      var vsBase = "";
+      if (toTime(d.date) > toTime(baseRef.date)) {
+        var db = d.value - baseRef.value;
+        vsBase = "<br>Var. vs. " + baseRef.label + ": " + signedMoney(db) + " (" + signedPct(db / baseRef.value * 100) + ")";
+      }
+      tooltip.innerHTML = "<strong>" + d.date + "</strong><br>$" + fmt(d.value) + " COP/USD" + delta + vsBase +
+        "<br><span style='color:var(--muted)'>" + d.source + "</span>";
+      tooltip.style.opacity = "1";
+      var rect = svg.getBoundingClientRect();
+      var sx = rect.width / W, sy = rect.height / H;
+      var tw = tooltip.offsetWidth;
+      var left = x * sx + 10;
+      if (left + tw > rect.width) { left = x * sx - tw - 10; }
+      if (left < 0) { left = 0; }
+      tooltip.style.left = left + "px";
+      tooltip.style.top = (y * sy - 10) + "px";
+    }
+    function hide() { tooltip.style.opacity = "0"; }
+    circle.addEventListener("mouseenter", show);
+    circle.addEventListener("mouseleave", hide);
+    circle.addEventListener("focus", show);
+    circle.addEventListener("blur", hide);
+
+    var spec = labelSpec[d.date];
+    if (spec) {
+      el("text", { x: x + spec.dx, y: y + spec.dy, "text-anchor": spec.anchor, "class": "point-label" }, spec.text);
+    }
+  });
+
+  // Tabla de datos
+  data.forEach(function (d, i) {
+    var tr = document.createElement("tr");
+    if (d.key) { tr.className = "key-point"; }
+    var varTxt = "—";
+    if (i > 0) {
+      var diff = d.value - data[i - 1].value;
+      varTxt = signedMoney(diff) + " (" + signedPct(diff / data[i - 1].value * 100) + ")";
+    }
+    tr.innerHTML = "<td>" + d.date + "</td><td>$" + fmt(d.value) + "</td><td>" + varTxt + "</td><td>" + d.source + "</td>";
+    tbody.appendChild(tr);
+  });
+
+  // Modo claro / oscuro
+  var btn = document.getElementById("themeToggle");
+  var root = document.documentElement;
+  function applyTheme(mode) {
+    if (mode === "dark") { root.setAttribute("data-theme", "dark"); btn.textContent = "Modo claro"; }
+    else { root.removeAttribute("data-theme"); btn.textContent = "Modo oscuro"; }
+  }
+  var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  applyTheme(prefersDark ? "dark" : "light");
+  btn.addEventListener("click", function () {
+    applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+  });
+})();
+</script>
+</body>
+</html>
