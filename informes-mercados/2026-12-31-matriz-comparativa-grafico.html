@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matriz comparativa de instrumentos — 31-dic-2026</title>
+<style>
+  :root {
+    --surface: #fcfcfb; --plane: #f4f3ee; --text-1: #0b0b0b; --text-2: #52514e; --text-3: #898781;
+    --grid: #e1e0d9; --axis: #c3c2b7; --border: rgba(11,11,11,0.10);
+    --c-colombia: #2a78d6; --c-eeuu: #008300; --c-asia: #e87ba4; --c-europa: #eda100; --c-cripto: #4a3aa7;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --surface: #1a1a19; --plane: #0f0f0e; --text-1: #ffffff; --text-2: #c3c2b7; --text-3: #8f8d86;
+      --grid: #2c2c2a; --axis: #3a3a37; --border: rgba(255,255,255,0.10);
+      --c-colombia: #3987e5; --c-eeuu: #008300; --c-asia: #d55181; --c-europa: #c98500; --c-cripto: #9085e9;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --surface: #1a1a19; --plane: #0f0f0e; --text-1: #ffffff; --text-2: #c3c2b7; --text-3: #8f8d86;
+    --grid: #2c2c2a; --axis: #3a3a37; --border: rgba(255,255,255,0.10);
+    --c-colombia: #3987e5; --c-eeuu: #008300; --c-asia: #d55181; --c-europa: #c98500; --c-cripto: #9085e9;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--plane); color: var(--text-1);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 24px 16px 48px; }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px 22px 18px; margin-bottom: 22px; }
+  .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  h1 { font-size: 1.35rem; margin: 0 0 6px; line-height: 1.3; }
+  h2 { font-size: 1.05rem; margin: 0 0 10px; }
+  .sub { color: var(--text-2); font-size: 0.9rem; margin: 0 0 14px; max-width: 760px; }
+  button.theme { flex: none; border: 1px solid var(--border); background: var(--plane); color: var(--text-1);
+    border-radius: 8px; padding: 6px 12px; font: inherit; font-size: 0.85rem; cursor: pointer; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 4px 0 8px; font-size: 0.86rem; color: var(--text-2); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  .chart { position: relative; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .gridline { stroke: var(--grid); stroke-width: 1; }
+  .zero { stroke: var(--axis); stroke-width: 1.5; }
+  .tick { fill: var(--text-3); font-size: 12px; }
+  .cat { fill: var(--text-1); font-size: 13px; }
+  .cat-sub { fill: var(--text-3); font-size: 11px; }
+  .val { fill: var(--text-1); font-size: 12.5px; font-weight: 600; }
+  .bar { cursor: pointer; outline: none; }
+  .bar:hover path, .bar:focus path { filter: brightness(1.08); }
+  .bar:focus-visible .hit { stroke: var(--text-1); stroke-width: 1.5; }
+  .hit { fill: transparent; }
+  .tip { position: absolute; pointer-events: none; background: var(--surface); color: var(--text-1);
+    border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 0.82rem;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.18); opacity: 0; transition: opacity .12s; max-width: 280px; }
+  .tip b { display: block; margin-bottom: 2px; }
+  .tip .m { color: var(--text-2); }
+  .note { color: var(--text-3); font-size: 0.8rem; margin: 10px 0 0; }
+  .table-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.84rem; }
+  caption { text-align: left; color: var(--text-2); font-size: 0.86rem; margin-bottom: 8px; }
+  th, td { padding: 7px 9px; border-bottom: 1px solid var(--grid); text-align: left; vertical-align: top; }
+  th { color: var(--text-2); font-weight: 600; background: var(--plane); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.num b { white-space: nowrap; }
+  table { min-width: 720px; }
+  .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
+  .nv { color: var(--text-3); font-style: italic; }
+  footer { color: var(--text-3); font-size: 0.78rem; }
+  @media (max-width: 640px) { .panel { padding: 16px 12px; } h1 { font-size: 1.15rem; } }
+  @media (forced-colors: active) { .bar path { forced-color-adjust: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="panel">
+    <div class="top">
+      <div>
+        <h1>¿Quién ganó y quién perdió en el cierre de 2026? Variación del 18-dic al 31-dic-2026</h1>
+        <p class="sub">Variación porcentual en la moneda de cotización de cada instrumento, desde la base de la ficha del 18-dic hasta el último cierre verificado al jueves 2026-12-31. No todos cierran el mismo día: EE. UU., Tokio, Seúl, Fráncfort, Euro Stoxx 50 y COLCAP llegan al 30-dic; CSPX al 29-dic. Para USD/COP, una barra positiva significa que el <b>dólar se encareció</b> y el peso se depreció.</p>
+      </div>
+      <button class="theme" id="themeBtn" type="button">Modo oscuro</button>
+    </div>
+
+    <div class="legend" aria-label="Leyenda: color por mercado">
+      <span><i style="background:var(--c-colombia)"></i>Colombia</span>
+      <span><i style="background:var(--c-eeuu)"></i>Estados Unidos</span>
+      <span><i style="background:var(--c-asia)"></i>Asia</span>
+      <span><i style="background:var(--c-europa)"></i>Europa</span>
+      <span><i style="background:var(--c-cripto)"></i>Criptomonedas</span>
+    </div>
+
+    <div class="chart" id="chart">
+      <svg id="svg" role="img" aria-labelledby="svgTitle svgDesc">
+        <title id="svgTitle">Barras horizontales de variación porcentual por instrumento</title>
+        <desc id="svgDesc">Bitcoin (BTC) +10,4 %, Ethereum (ETH) +5,3 %, DAX +4,40 %, Hang Seng +3,48 %, Euro Stoxx 50 +3,12 %, STI (Singapur) +3,00 %, CSPX (NAV USD) +2,75 %, CAC 40 +2,74 %, IBEX 35 +2,73 %, FTSE 100 +2,52 %, Nikkei 225 +0,96 %, Worldcoin (WLD) +0,8 %, Dow Jones (US30) +0,78 %, Apple (AAPL) +0,66 %, USD/COP (TRM) +0,61 %, KOSPI +0,53 %, S&amp;P 500 +0,41 %, MSCI COLCAP +0,14 %, SSE Composite −0,24 %, SZSE Component −2,10 %.</desc>
+      </svg>
+      <div class="tip" id="tip" role="status" aria-live="polite"></div>
+    </div>
+    <p class="note">Las cifras vienen de las fichas de cada sub-agente con corte 2026-12-31 (fuente y fecha en la tabla); las variaciones son cálculo propio. No se ajustan por tipo de cambio. BTC, ETH y WLD se comparan con CoinMarketCap en ambas fechas; las bases de BTC y WLD cambian frente a la matriz del 18-dic, que usaba CoinDesk. Los cierres asiáticos y europeos (salvo CSPX) y el de Apple vienen de fuentes fuera de la lista de confianza, marcadas en la tabla. Ningún punto se interpoló ni estimó.</p>
+  </div>
+
+  <div class="panel">
+    <h2>Matriz comparativa (vista de tabla)</h2>
+    <div class="table-wrap">
+      <table>
+        <caption>Todos los instrumentos con corte 2026-12-31, su variación frente al corte anterior y su balance de 2026. «Prov.»: provisional, tomado antes de terminar el año.</caption>
+        <thead>
+          <tr><th>Mercado</th><th>Instrumento</th><th class="num">Nivel al corte</th><th class="num">Base</th><th class="num">Variación</th><th class="num">Año 2026</th><th>Catalizador</th><th>Fuente</th></tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <footer>Informe consolidado por el orquestador a partir de los agentes bolsa-colombia, bolsa-eeuu, bolsa-asia, bolsa-europa y criptomonedas. Ficha: <code>informes-mercados/2026-12-31-matriz-comparativa.md</code>. Material educativo y de estudio personal; no constituye asesoría financiera.</footer>
+</div>
+
+<script>
+(function () {
+  const MK = {
+    colombia: { name: "Colombia", v: "--c-colombia" },
+    eeuu:     { name: "Estados Unidos", v: "--c-eeuu" },
+    asia:     { name: "Asia", v: "--c-asia" },
+    europa:   { name: "Europa", v: "--c-europa" },
+    cripto:   { name: "Criptomonedas", v: "--c-cripto" }
+  };
+  // label: etiqueta directa visible (obligatoria en Asia y Europa; selectiva en el resto)
+  const rows = [
+    { m: "cripto", n: "Bitcoin (BTC)", lvl: "49.938,20 USD (cierre UTC 30-dic)", base: "45.247 USD (18-dic)", pct: 10.4, d: 1, y: "−41,9 % (prov.)", cat: "Avance de una propuesta de defensa cuántica", src: "CoinMarketCap, 2026-12-31 (misma fuente)", label: true },
+    { m: "cripto", n: "Ethereum (ETH)", lvl: "1.594,56 USD (cierre UTC 30-dic)", base: "1.514,79 USD (18-dic)", pct: 5.3, d: 1, y: "−44,9 % (prov.)", cat: "Alza general de cripto", src: "CoinMarketCap, 2026-12-31 (misma fuente)", label: true },
+    { m: "europa", n: "DAX", lvl: "26.585,06 (30-dic)", base: "25.464,88 (18-dic)", pct: 4.4, d: 2, y: "+8,6 %", cat: "Ocho alzas seguidas con poco volumen", src: "aktiencheck, 2026-12-30 (fuera de lista)", label: true },
+    { m: "asia", n: "Hang Seng", lvl: "22.773,48 (31-dic)", base: "22.006,64 (18-dic)", pct: 3.48, d: 2, y: "−11,15 %", cat: "Mineras de cobre", src: "Longbridge, 2026-12-31 (fuera de lista)", label: true },
+    { m: "europa", n: "Euro Stoxx 50", lvl: "6.311,32 (30-dic)", base: "6.120,59 (18-dic)", pct: 3.12, d: 2, y: "≈ +9 %", cat: "Rally de fin de año", src: "finanzen.at, 2026-12-30 (fuera de lista)", label: true },
+    { m: "asia", n: "STI (Singapur)", lvl: "4.846,56 (31-dic)", base: "4.705,43 (18-dic)", pct: 3.0, d: 2, y: "+4,3 %", cat: "Sin catalizador identificado", src: "Longbridge, 2026-12-31 (fuera de lista)", label: true },
+    { m: "europa", n: "CSPX (NAV USD)", lvl: "799,30 USD (29-dic)", base: "777,89 USD (17-dic)", pct: 2.75, d: 2, y: "+9,55 % (al 24-dic)", cat: "Rebote desde el mínimo del 16-dic; ≈ +3,22 % en EUR", src: "iShares / BlackRock, 2026-12-29", label: true },
+    { m: "europa", n: "CAC 40", lvl: "8.377,92 (31-dic)", base: "8.154,31 (18-dic)", pct: 2.74, d: 2, y: "+2,80 %", cat: "Rebote; el lujo y la política francesa lastran el año", src: "AFP, 2026-12-31 (fuera de lista)", label: true },
+    { m: "europa", n: "IBEX 35", lvl: "19.522,10 (31-dic)", base: "19.003,50 (18-dic)", pct: 2.73, d: 2, y: "+12,79 %", cat: "Repsol, la mejor del año", src: "Europa Press / Infobae, 2026-12-31 (fuera de lista)", label: true },
+    { m: "europa", n: "FTSE 100", lvl: "10.954,15 (31-dic)", base: "10.684,84 (18-dic)", pct: 2.52, d: 2, y: "+10,3 %", cat: "Mineras de cobre y petroleras", src: "MLQ, 2026-12-31 (fuera de lista)", label: true },
+    { m: "asia", n: "Nikkei 225", lvl: "61.060,46 (30-dic)", base: "60.482,35 (18-dic)", pct: 0.96, d: 2, y: "+21,3 %", cat: "Yen débil; navieras", src: "BBN Times, 2026-12-30 (fuera de lista)", label: true },
+    { m: "cripto", n: "Worldcoin (WLD)", lvl: "0,2583 USD (31-dic 03:19 UTC)", base: "0,2562 USD (19-dic)", pct: 0.8, d: 1, y: "−46,3 % (prov.)", cat: "Sin cambio apreciable", src: "CoinMarketCap, 2026-12-31 (misma fuente)", label: true },
+    { m: "eeuu", n: "Dow Jones (US30)", lvl: "49.962,51 (30-dic)", base: "49.574,63 (18-dic)", pct: 0.78, d: 2, y: "+4,0 % (al 30-dic)", cat: "Actas de la Fed; pierde los 50.000", src: "AP / Yahoo Finance, 2026-12-30", label: true },
+    { m: "eeuu", n: "Apple (AAPL)", lvl: "339,98 USD (30-dic)", base: "337,76 USD (18-dic)", pct: 0.66, d: 2, y: "≈ +25,1 % (al 30-dic)", cat: "Baja con el mercado tras el máximo del 24-dic", src: "Stock Analysis, 2026-12-30 (fuera de lista)", label: true },
+    { m: "colombia", n: "USD/COP (TRM)", lvl: "$3.466,66 (31-dic)", base: "$3.445,69 (19-dic)", pct: 0.61, d: 2, y: "−7,73 %", cat: "Dólar global fuerte el 30-dic", src: "La República, 2026-12-31", label: true },
+    { m: "asia", n: "KOSPI", lvl: "5.177,80 (30-dic)", base: "5.150,48 (18-dic)", pct: 0.53, d: 2, y: "+22,9 %", cat: "Caída de chips a fin de mes", src: "Seoul Economic Daily, 2026-12-30 (fuera de lista)", label: true },
+    { m: "eeuu", n: "S&P 500", lvl: "7.331,44 (30-dic)", base: "7.301,34 (18-dic)", pct: 0.41, d: 2, y: "+7,1 % (al 30-dic)", cat: "Máximo del tramo el 24-dic y tres bajas seguidas", src: "AP / Yahoo Finance, 2026-12-30", label: true },
+    { m: "colombia", n: "MSCI COLCAP", lvl: "2.353,73 (30-dic)", base: "2.350,35 (17-dic)", pct: 0.14, d: 2, y: "+13,81 %", cat: "Última rueda del año", src: "Valora Analitik, 2026-12-30", label: true },
+    { m: "asia", n: "SSE Composite", lvl: "3.610,97 (31-dic)", base: "3.619,74 (18-dic)", pct: -0.24, d: 2, y: "−9,02 %", cat: "Consumo e inversión débiles", src: "ad-hoc-news, 2026-12-31 (fuera de lista)", label: true },
+    { m: "asia", n: "SZSE Component", lvl: "10.497,77 (31-dic)", base: "10.722,55 (18-dic)", pct: -2.1, d: 2, y: "−22,38 %", cat: "Venta de acciones de IA locales", src: "ad-hoc-news, 2026-12-31 (fuera de lista)", label: true }
+  ];
+  const extra = [];
+
+  const fmt = (v, d = 2) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toLocaleString("es-CO", { minimumFractionDigits: d, maximumFractionDigits: d }) + " %";
+  const NS = "http://www.w3.org/2000/svg";
+  const mk = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+
+  // Tabla
+  const tb = document.getElementById("tbody");
+  [...rows, ...extra].forEach(r => {
+    const tr = document.createElement("tr");
+    const v = r.pct === undefined ? '<span class="nv">dato no verificado</span>' : fmt(r.pct, r.d);
+    tr.innerHTML = `<td><span class="sw" style="background:var(${MK[r.m].v})"></span>${MK[r.m].name}</td><td>${r.n}</td>` +
+      `<td class="num">${r.lvl}</td><td class="num">${r.base || '<span class="nv">dato no verificado</span>'}</td>` +
+      `<td class="num"><b>${v}</b></td><td class="num">${r.y}</td><td>${r.cat}</td><td>${r.src}</td>`;
+    tb.appendChild(tr);
+  });
+
+  // Gráfico
+  const svg = document.getElementById("svg"), tip = document.getElementById("tip"), box = document.getElementById("chart");
+  function draw() {
+    [...svg.querySelectorAll("g, line.gridline, text.tick, line.zero")].forEach(n => n.remove());
+    const W = Math.max(360, box.clientWidth), narrow = W < 560;
+    const L = narrow ? 118 : 178, R = 58, T = 26, rowH = 32, barH = 18, B = 8;
+    const H = T + rows.length * rowH + B;
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const min = -3, max = 12, x = v => L + (v - min) / (max - min) * (W - L - R);
+    for (const t of [0, 3, 6, 9, 12]) {
+      svg.appendChild(mk("line", { x1: x(t), x2: x(t), y1: T - 6, y2: H - B, class: t === 0 ? "zero" : "gridline" }));
+      const tt = mk("text", { x: x(t), y: T - 12, "text-anchor": "middle", class: "tick" });
+      tt.textContent = (t > 0 ? "+" : t < 0 ? "−" : "") + Math.abs(t) + " %";
+      svg.appendChild(tt);
+    }
+    rows.forEach((r, i) => {
+      const cy = T + i * rowH + rowH / 2, y = cy - barH / 2;
+      const g = mk("g", { class: "bar", tabindex: 0, role: "img", "aria-label": `${r.n}, ${MK[r.m].name}: ${fmt(r.pct, r.d)}` });
+      g.appendChild(mk("rect", { class: "hit", x: 2, y: T + i * rowH + 1, width: W - 4, height: rowH - 2, rx: 6 }));
+      const x0 = x(0), x1 = x(r.pct), rad = Math.min(4, Math.abs(x1 - x0));
+      let d;
+      if (r.pct >= 0) d = `M${x0},${y} H${x1 - rad} Q${x1},${y} ${x1},${y + rad} V${y + barH - rad} Q${x1},${y + barH} ${x1 - rad},${y + barH} H${x0} Z`;
+      else d = `M${x0},${y} H${x1 + rad} Q${x1},${y} ${x1},${y + rad} V${y + barH - rad} Q${x1},${y + barH} ${x1 + rad},${y + barH} H${x0} Z`;
+      g.appendChild(mk("path", { d, fill: `var(${MK[r.m].v})` }));
+      const c = mk("text", { x: L - 12, y: cy - (narrow ? 0 : 1), "text-anchor": "end", "dominant-baseline": "middle", class: "cat" });
+      c.textContent = r.n; g.appendChild(c);
+      if (r.label) {
+        const pos = r.pct >= 0;
+        // Negativas: la etiqueta va al lado derecho del 0 (espacio libre) para no chocar con el nombre
+        const vt = mk("text", { x: pos ? x1 + 6 : x0 + 6, y: cy, "text-anchor": "start", "dominant-baseline": "middle", class: "val" });
+        vt.textContent = fmt(r.pct, r.d); g.appendChild(vt);
+      }
+      const show = (ev) => {
+        tip.innerHTML = `<b>${r.n}</b><span class="m">${MK[r.m].name}</span><br>Variación: <b style="display:inline">${fmt(r.pct, r.d)}</b><br>${r.base} → ${r.lvl}<br>Año 2026: ${r.y}<br><span class="m">${r.src}</span>`;
+        const bb = box.getBoundingClientRect();
+        let px, py;
+        if (ev && ev.clientX) { px = ev.clientX - bb.left + 14; py = ev.clientY - bb.top + 14; }
+        else { px = (x1 / W) * bb.width + 10; py = (cy / H) * bb.height; }
+        tip.style.opacity = 1;
+        const tw = tip.offsetWidth; if (px + tw > bb.width) px = Math.max(0, px - tw - 28);
+        tip.style.left = px + "px"; tip.style.top = py + "px";
+      };
+      g.addEventListener("mousemove", show); g.addEventListener("focus", () => show());
+      g.addEventListener("mouseleave", () => tip.style.opacity = 0); g.addEventListener("blur", () => tip.style.opacity = 0);
+      svg.appendChild(g);
+    });
+  }
+  draw(); window.addEventListener("resize", draw);
+
+  // Tema
+  const btn = document.getElementById("themeBtn"), root = document.documentElement;
+  const isDark = () => root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  const sync = () => btn.textContent = isDark() ? "Modo claro" : "Modo oscuro";
+  btn.addEventListener("click", () => { root.dataset.theme = isDark() ? "light" : "dark"; sync(); });
+  sync();
+})();
+</script>
+</body>
+</html>
