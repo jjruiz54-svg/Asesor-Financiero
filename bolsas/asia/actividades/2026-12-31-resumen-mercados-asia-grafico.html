@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mercados de Asia — Cierre de 2026 (18 al 31 de diciembre)</title>
+<style>
+  :root {
+    --bg: #ffffff; --fg: #1a1a1a; --grid: #dddddd; --zero: #666666;
+    --card-bg: #f7f7f7; --border: #cccccc; --asia: #e87ba4;
+    --neg: #c02f2f; --pos: #1d6b1d;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #14161a; --fg: #eaeaea; --grid: #383b40; --zero: #9a9da2;
+      --card-bg: #1f2227; --border: #3a3d42; --asia: #d55181;
+      --neg: #ff8080; --pos: #7fd47f;
+    }
+  }
+  [data-theme="light"] {
+    --bg: #ffffff; --fg: #1a1a1a; --grid: #dddddd; --zero: #666666;
+    --card-bg: #f7f7f7; --border: #cccccc; --asia: #e87ba4;
+    --neg: #c02f2f; --pos: #1d6b1d;
+  }
+  [data-theme="dark"] {
+    --bg: #14161a; --fg: #eaeaea; --grid: #383b40; --zero: #9a9da2;
+    --card-bg: #1f2227; --border: #3a3d42; --asia: #d55181;
+    --neg: #ff8080; --pos: #7fd47f;
+  }
+  * { box-sizing: border-box; }
+  html, body { max-width: 100%; }
+  body {
+    font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg); color: var(--fg); margin: 0; padding: 24px;
+    transition: background 0.2s, color 0.2s;
+  }
+  h1 { font-size: 1.3rem; margin-bottom: 4px; }
+  h2 { font-size: 1rem; margin: 0 0 8px; }
+  a { color: inherit; }
+  .chart-card + .chart-card { margin-top: 18px; }
+  .subtitle { font-size: 0.85rem; opacity: 0.8; margin-bottom: 18px; }
+  .toolbar { display: flex; justify-content: flex-end; margin-bottom: 12px; }
+  button.theme-toggle {
+    background: var(--card-bg); color: var(--fg); border: 1px solid var(--border);
+    border-radius: 6px; padding: 6px 12px; cursor: pointer; font-size: 0.85rem;
+  }
+  .chart-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  svg { width: 100%; height: auto; display: block; }
+  .gridline { stroke: var(--grid); stroke-width: 1; }
+  .zeroline { stroke: var(--zero); stroke-width: 1.5; }
+  .axis-label { font-size: 11px; fill: var(--fg); opacity: 0.85; }
+  .cat-label { font-size: 12px; fill: var(--fg); }
+  .cat-sub { font-size: 10px; fill: var(--fg); opacity: 0.75; }
+  .direct-label { font-size: 12px; font-weight: 700; fill: var(--fg); }
+  .bar { fill: var(--asia); cursor: pointer; }
+  .bar:hover, .bar:focus { opacity: 0.8; outline: none; stroke: var(--fg); stroke-width: 1; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 14px; font-size: 0.82rem; }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-swatch { width: 14px; height: 10px; border-radius: 2px; display: inline-block; background: var(--asia); }
+  .tooltip {
+    position: absolute; background: var(--card-bg); color: var(--fg); border: 1px solid var(--border);
+    border-radius: 6px; padding: 8px 10px; font-size: 0.78rem; pointer-events: none; opacity: 0;
+    transition: opacity 0.1s; box-shadow: 0 2px 8px rgba(0,0,0,0.15); z-index: 10;
+    max-width: min(300px, 85vw); white-space: normal; left: 0; top: 0;
+  }
+  table { border-collapse: collapse; width: 100%; margin-top: 24px; font-size: 0.82rem; }
+  caption { text-align: left; font-weight: 600; margin-bottom: 8px; font-size: 0.9rem; }
+  th, td { border: 1px solid var(--border); padding: 6px 10px; text-align: right; }
+  th:first-child, td:first-child, td.src { text-align: left; }
+  th { background: var(--card-bg); }
+  .neg { color: var(--neg); font-weight: 600; }
+  .pos { color: var(--pos); font-weight: 600; }
+  .container { max-width: 980px; margin: 0 auto; position: relative; }
+  .note { font-size: 0.75rem; opacity: 0.8; margin-top: 10px; }
+  @media (max-width: 640px) {
+    body { padding: 12px; }
+    h1 { font-size: 1.1rem; }
+    table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+    th, td { white-space: nowrap; }
+  }
+</style>
+</head>
+<body>
+<div class="container" id="container">
+  <div class="toolbar">
+    <button class="theme-toggle" id="themeToggle" aria-label="Cambiar modo claro/oscuro">Modo oscuro</button>
+  </div>
+  <h1>Mercados de Asia — Cierre de 2026 (18 al 31 de diciembre)</h1>
+  <p class="subtitle">Variación entre el cierre del 18-dic-2026 y el último cierre del año de cada bolsa: 30-dic en Tokio y Seúl, 31-dic en Shanghái, Shenzhen, Hong Kong y Singapur. Hong Kong y Singapur lideraron el tramo final; en el año completo ganaron Seúl y Tokio. Sin datos interpolados ni estimados. Discrepancias: con cierres base alternativos, el Nikkei daría +0,95 % o +1,07 % y el Hang Seng +3,26 %. (Fuentes por índice en la tabla; bases según ficha 2026-12-18.)</p>
+
+  <div class="chart-card">
+    <h2>Del 18 de diciembre al último cierre</h2>
+    <svg id="chart" viewBox="0 0 860 400" role="img" aria-labelledby="chartT chartD">
+      <title id="chartT">Variación % de seis índices de Asia desde el 18-dic-2026 hasta su último cierre del año</title>
+      <desc id="chartD">Barras horizontales: Hang Seng (Hong Kong) +3,48 %, STI (Singapur) +3,00 %, Nikkei 225 (Tokio) +0,96 %, KOSPI (Seúl) +0,53 %, SSE Composite (Shanghái) −0,24 %, SZSE Component (Shenzhen) −2,10 %.</desc>
+      <g aria-hidden="true">
+      <line class="gridline" x1="225" x2="225" y1="16" y2="352"/>
+      <text class="axis-label" x="225" y="370" text-anchor="middle">−3 %</text>
+      <line class="gridline" x1="310" x2="310" y1="16" y2="352"/>
+      <text class="axis-label" x="310" y="370" text-anchor="middle">−2 %</text>
+      <line class="gridline" x1="395" x2="395" y1="16" y2="352"/>
+      <text class="axis-label" x="395" y="370" text-anchor="middle">−1 %</text>
+      <text class="axis-label" x="480" y="370" text-anchor="middle">0 %</text>
+      <line class="gridline" x1="565" x2="565" y1="16" y2="352"/>
+      <text class="axis-label" x="565" y="370" text-anchor="middle">+1 %</text>
+      <line class="gridline" x1="650" x2="650" y1="16" y2="352"/>
+      <text class="axis-label" x="650" y="370" text-anchor="middle">+2 %</text>
+      <line class="gridline" x1="735" x2="735" y1="16" y2="352"/>
+      <text class="axis-label" x="735" y="370" text-anchor="middle">+3 %</text>
+      <line class="gridline" x1="820" x2="820" y1="16" y2="352"/>
+      <text class="axis-label" x="820" y="370" text-anchor="middle">+4 %</text>
+      <text class="axis-label" x="530" y="394" text-anchor="middle">Variación % del cierre del 18-dic al último cierre de 2026</text></g>
+      <text class="cat-label" x="210" y="42" text-anchor="end">Hang Seng (Hong Kong)</text>
+      <text class="cat-sub" x="210" y="56" text-anchor="end">18-dic → 31-dic</text>
+      <rect class="bar" x="480.0" y="30" width="295.8" height="28" rx="3" tabindex="0" role="img" data-i="0" aria-label="Hang Seng (Hong Kong): +3,48 % (18-dic → 31-dic)"/>
+      <text class="direct-label" x="783.8" y="48" text-anchor="start">+3,48 %</text>
+      <text class="cat-label" x="210" y="98" text-anchor="end">STI (Singapur)</text>
+      <text class="cat-sub" x="210" y="112" text-anchor="end">18-dic → 31-dic</text>
+      <rect class="bar" x="480.0" y="86" width="255.0" height="28" rx="3" tabindex="0" role="img" data-i="1" aria-label="STI (Singapur): +3,00 % (18-dic → 31-dic)"/>
+      <text class="direct-label" x="743.0" y="104" text-anchor="start">+3,00 %</text>
+      <text class="cat-label" x="210" y="154" text-anchor="end">Nikkei 225 (Tokio)</text>
+      <text class="cat-sub" x="210" y="168" text-anchor="end">18-dic → 30-dic</text>
+      <rect class="bar" x="480.0" y="142" width="81.6" height="28" rx="3" tabindex="0" role="img" data-i="2" aria-label="Nikkei 225 (Tokio): +0,96 % (18-dic → 30-dic)"/>
+      <text class="direct-label" x="569.6" y="160" text-anchor="start">+0,96 %</text>
+      <text class="cat-label" x="210" y="210" text-anchor="end">KOSPI (Seúl)</text>
+      <text class="cat-sub" x="210" y="224" text-anchor="end">18-dic → 30-dic</text>
+      <rect class="bar" x="480.0" y="198" width="45.1" height="28" rx="3" tabindex="0" role="img" data-i="3" aria-label="KOSPI (Seúl): +0,53 % (18-dic → 30-dic)"/>
+      <text class="direct-label" x="533.0" y="216" text-anchor="start">+0,53 %</text>
+      <text class="cat-label" x="210" y="266" text-anchor="end">SSE Composite (Shanghái)</text>
+      <text class="cat-sub" x="210" y="280" text-anchor="end">18-dic → 31-dic</text>
+      <rect class="bar" x="459.6" y="254" width="20.4" height="28" rx="3" tabindex="0" role="img" data-i="4" aria-label="SSE Composite (Shanghái): −0,24 % (18-dic → 31-dic)"/>
+      <text class="direct-label" x="451.6" y="272" text-anchor="end">−0,24 %</text>
+      <text class="cat-label" x="210" y="322" text-anchor="end">SZSE Component (Shenzhen)</text>
+      <text class="cat-sub" x="210" y="336" text-anchor="end">18-dic → 31-dic</text>
+      <rect class="bar" x="301.5" y="310" width="178.5" height="28" rx="3" tabindex="0" role="img" data-i="5" aria-label="SZSE Component (Shenzhen): −2,10 % (18-dic → 31-dic)"/>
+      <text class="direct-label" x="293.5" y="328" text-anchor="end">−2,10 %</text>
+      <line class="zeroline" x1="480" x2="480" y1="16" y2="352" aria-hidden="true"/></svg>
+    <div class="legend"><div class="legend-item"><span class="legend-swatch"></span><span>Asia: variación % del período (etiqueta directa en cada barra)</span></div></div>
+  </div>
+  <div class="chart-card">
+    <h2>Balance del año 2026</h2>
+    <svg id="chartYtd" viewBox="0 0 860 400" role="img" aria-labelledby="chartYtdT chartYtdD">
+      <title id="chartYtdT">Variación % anual de seis índices de Asia en 2026</title>
+      <desc id="chartYtdD">Barras horizontales: KOSPI (Seúl) +22,9 %, Nikkei 225 (Tokio) +21,3 %, STI (Singapur) +4,3 %, SSE Composite (Shanghái) −9,02 %, Hang Seng (Hong Kong) −11,15 %, SZSE Component (Shenzhen) −22,38 %.</desc>
+      <g aria-hidden="true">
+      <line class="gridline" x1="310" x2="310" y1="16" y2="352"/>
+      <text class="axis-label" x="310" y="370" text-anchor="middle">−20 %</text>
+      <line class="gridline" x1="420" x2="420" y1="16" y2="352"/>
+      <text class="axis-label" x="420" y="370" text-anchor="middle">−10 %</text>
+      <text class="axis-label" x="530" y="370" text-anchor="middle">0 %</text>
+      <line class="gridline" x1="640" x2="640" y1="16" y2="352"/>
+      <text class="axis-label" x="640" y="370" text-anchor="middle">+10 %</text>
+      <line class="gridline" x1="750" x2="750" y1="16" y2="352"/>
+      <text class="axis-label" x="750" y="370" text-anchor="middle">+20 %</text>
+      <text class="axis-label" x="530" y="394" text-anchor="middle">Variación % en 2026 (moneda local, sin dividendos)</text></g>
+      <text class="cat-label" x="210" y="42" text-anchor="end">KOSPI (Seúl)</text>
+      <text class="cat-sub" x="210" y="56" text-anchor="end">cierre 2025 → 30-dic</text>
+      <rect class="bar" x="530.0" y="30" width="251.9" height="28" rx="3" tabindex="0" role="img" data-i="3" aria-label="KOSPI (Seúl): +22,9 % (cierre 2025 → 30-dic)"/>
+      <text class="direct-label" x="789.9" y="48" text-anchor="start">+22,9 %</text>
+      <text class="cat-label" x="210" y="98" text-anchor="end">Nikkei 225 (Tokio)</text>
+      <text class="cat-sub" x="210" y="112" text-anchor="end">cierre 2025 → 30-dic</text>
+      <rect class="bar" x="530.0" y="86" width="234.3" height="28" rx="3" tabindex="0" role="img" data-i="2" aria-label="Nikkei 225 (Tokio): +21,3 % (cierre 2025 → 30-dic)"/>
+      <text class="direct-label" x="772.3" y="104" text-anchor="start">+21,3 %</text>
+      <text class="cat-label" x="210" y="154" text-anchor="end">STI (Singapur)</text>
+      <text class="cat-sub" x="210" y="168" text-anchor="end">cierre 2025 → 31-dic</text>
+      <rect class="bar" x="530.0" y="142" width="47.3" height="28" rx="3" tabindex="0" role="img" data-i="1" aria-label="STI (Singapur): +4,3 % (cierre 2025 → 31-dic)"/>
+      <text class="direct-label" x="585.3" y="160" text-anchor="start">+4,3 %</text>
+      <text class="cat-label" x="210" y="210" text-anchor="end">SSE Composite (Shanghái)</text>
+      <text class="cat-sub" x="210" y="224" text-anchor="end">cierre 2025 → 31-dic</text>
+      <rect class="bar" x="430.8" y="198" width="99.2" height="28" rx="3" tabindex="0" role="img" data-i="4" aria-label="SSE Composite (Shanghái): −9,02 % (cierre 2025 → 31-dic)"/>
+      <text class="direct-label" x="422.8" y="216" text-anchor="end">−9,02 %</text>
+      <text class="cat-label" x="210" y="266" text-anchor="end">Hang Seng (Hong Kong)</text>
+      <text class="cat-sub" x="210" y="280" text-anchor="end">cierre 2025 → 31-dic</text>
+      <rect class="bar" x="407.4" y="254" width="122.7" height="28" rx="3" tabindex="0" role="img" data-i="0" aria-label="Hang Seng (Hong Kong): −11,15 % (cierre 2025 → 31-dic)"/>
+      <text class="direct-label" x="399.4" y="272" text-anchor="end">−11,15 %</text>
+      <text class="cat-label" x="210" y="322" text-anchor="end">SZSE Component (Shenzhen)</text>
+      <text class="cat-sub" x="210" y="336" text-anchor="end">cierre 2025 → 31-dic</text>
+      <rect class="bar" x="283.8" y="310" width="246.2" height="28" rx="3" tabindex="0" role="img" data-i="5" aria-label="SZSE Component (Shenzhen): −22,38 % (cierre 2025 → 31-dic)"/>
+      <text class="direct-label" x="275.8" y="328" text-anchor="end">−22,38 %</text>
+      <line class="zeroline" x1="530" x2="530" y1="16" y2="352" aria-hidden="true"/></svg>
+    <div class="legend"><div class="legend-item"><span class="legend-swatch"></span><span>Asia: variación % anual publicada (etiqueta directa en cada barra)</span></div></div>
+    <p class="note">Cada gráfico tiene su propio eje y su propia escala: no compares el largo de las barras entre ambos. Derecha de la línea 0 = subida; izquierda = caída. Pasa el cursor o usa el tabulador sobre una barra para ver los cierres y la fuente.</p>
+  </div>
+
+  <table>
+    <caption>Tabla de datos: cierres, variación del período, balance de 2026 y acumulado desde octubre</caption>
+    <thead><tr><th>Índice</th><th>Cierre 18-dic-2026</th><th>Último cierre (fecha)</th><th>Variación del período</th><th>Año 2026</th><th>Base octubre (fecha)</th><th>Acumulado desde octubre</th><th>Fuente del cierre final y del año</th></tr></thead>
+    <tbody>
+      <tr><td>Hang Seng (Hong Kong)</td><td>22.006,64</td><td>22.773,48 (31-dic)</td><td class="pos">+3,48 %</td><td class="neg">−11,15 %</td><td>24.211,35 (9-oct)</td><td class="neg">−5,94 %</td><td class="src">Longbridge; AP vía KSAT, 2026-12-31</td></tr>
+      <tr><td>STI (Singapur)</td><td>4.705,43</td><td>4.846,56 (31-dic)</td><td class="pos">+3,00 %</td><td class="pos">+4,3 %</td><td>5.401,89 (9-oct)</td><td class="neg">−10,28 %</td><td class="src">Longbridge, 2026-12-31</td></tr>
+      <tr><td>Nikkei 225 (Tokio)</td><td>60.482,35</td><td>61.060,46 (30-dic)</td><td class="pos">+0,96 %</td><td class="pos">+21,3 %</td><td>69.030,92 (9-oct)</td><td class="neg">−11,55 %</td><td class="src">BBN Times; Startup Fortune, 2026-12-30</td></tr>
+      <tr><td>KOSPI (Seúl)</td><td>5.150,48</td><td>5.177,80 (30-dic)</td><td class="pos">+0,53 %</td><td class="pos">+22,9 %</td><td>6.625,93 (8-oct)</td><td class="neg">−21,86 %</td><td class="src">Seoul Economic Daily; The Korea Times, 2026-12-30</td></tr>
+      <tr><td>SSE Composite (Shanghái)</td><td>3.619,74</td><td>3.610,97 (31-dic)</td><td class="neg">−0,24 %</td><td class="neg">−9,02 %</td><td>3.813,8 (9-oct)</td><td class="neg">−5,32 %</td><td class="src">ad-hoc-news; Longbridge, 2026-12-31</td></tr>
+      <tr><td>SZSE Component (Shenzhen)</td><td>10.722,55</td><td>10.497,77 (31-dic)</td><td class="neg">−2,10 %</td><td class="neg">−22,38 %</td><td>12.641,9 (9-oct)</td><td class="neg">−16,96 %</td><td class="src">ad-hoc-news (nivel); Longbridge (año), 2026-12-31</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Bases heredadas de <a href="2026-12-18-resumen-mercados-asia.md">2026-12-18-resumen-mercados-asia.md</a>. Variación del período y acumulado = cálculo propio; variación anual = cifra publicada. Comprobaciones y discrepancias en <a href="2026-12-31-resumen-mercados-asia.md">2026-12-31-resumen-mercados-asia.md</a>. Contenido educativo; no es asesoría financiera.</p>
+
+  <div class="tooltip" id="tooltip" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+(function() {
+  // Solo datos citados en la ficha 2026-12-31-resumen-mercados-asia.md
+  var data = [
+    { name: "Hang Seng (Hong Kong)", base: "22.006,64", end: "22.773,48", date: "31-dic", pct: "+3,48 %", ytd: "−11,15 %", acc: "−5,94 %", src: "Longbridge; AP vía KSAT, 2026-12-31" },
+    { name: "STI (Singapur)", base: "4.705,43", end: "4.846,56", date: "31-dic", pct: "+3,00 %", ytd: "+4,3 %", acc: "−10,28 %", src: "Longbridge, 2026-12-31" },
+    { name: "Nikkei 225 (Tokio)", base: "60.482,35", end: "61.060,46", date: "30-dic", pct: "+0,96 %", ytd: "+21,3 %", acc: "−11,55 %", src: "BBN Times; Startup Fortune, 2026-12-30" },
+    { name: "KOSPI (Seúl)", base: "5.150,48", end: "5.177,80", date: "30-dic", pct: "+0,53 %", ytd: "+22,9 %", acc: "−21,86 %", src: "Seoul Economic Daily; The Korea Times, 2026-12-30" },
+    { name: "SSE Composite (Shanghái)", base: "3.619,74", end: "3.610,97", date: "31-dic", pct: "−0,24 %", ytd: "−9,02 %", acc: "−5,32 %", src: "ad-hoc-news; Longbridge, 2026-12-31" },
+    { name: "SZSE Component (Shenzhen)", base: "10.722,55", end: "10.497,77", date: "31-dic", pct: "−2,10 %", ytd: "−22,38 %", acc: "−16,96 %", src: "ad-hoc-news (nivel); Longbridge (año), 2026-12-31" }
+  ];
+  var tooltip = document.getElementById("tooltip");
+  var container = document.getElementById("container");
+  var bars = document.querySelectorAll("rect.bar");
+  Array.prototype.forEach.call(bars, function(rect) {
+    var d = data[+rect.getAttribute("data-i")];
+    function show(e) {
+      tooltip.innerHTML = "<strong>" + d.name + "</strong><br>18-dic: " + d.base + " pts<br>" + d.date + ": " + d.end +
+        " pts<br>Variación del período: " + d.pct + "<br>Año 2026: " + d.ytd + "<br>Acumulado desde octubre: " + d.acc +
+        "<br><span style='opacity:.8'>Fuente: " + d.src + "</span>";
+      tooltip.style.opacity = 1;
+      var cr = container.getBoundingClientRect(), px, py;
+      if (e.type === "focus") { var r = rect.getBoundingClientRect(); px = r.left + r.width / 2; py = r.top; }
+      else { px = e.clientX; py = e.clientY; }
+      var w = tooltip.offsetWidth;
+      var left = px - cr.left + 14;
+      if (left + w > cr.width) left = px - cr.left - w - 14;
+      left = Math.max(0, Math.min(left, cr.width - w));
+      var top = py - cr.top - tooltip.offsetHeight - 8;
+      tooltip.style.left = left + "px";
+      tooltip.style.top = Math.max(0, top) + "px";
+    }
+    function hide() { tooltip.style.opacity = 0; }
+    rect.addEventListener("mousemove", show);
+    rect.addEventListener("focus", show);
+    rect.addEventListener("mouseleave", hide);
+    rect.addEventListener("blur", hide);
+  });
+
+  var btn = document.getElementById("themeToggle");
+  var root = document.documentElement;
+  function setTheme(mode) {
+    root.setAttribute("data-theme", mode);
+    btn.textContent = mode === "dark" ? "Modo claro" : "Modo oscuro";
+  }
+  var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  setTheme(prefersDark ? "dark" : "light");
+  btn.addEventListener("click", function() {
+    setTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+  });
+})();
+</script>
+</body>
+</html>
