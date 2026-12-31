@@ -165,7 +165,7 @@ Otras criptomonedas con variación verificada en CoinMarketCap (Fuente: ficha cr
   - NAV de CSPX del 30 y 31-dic.
   - Cierre UTC del 30-dic de WLD.
   - Variación de TRX y ZEC.
-- **Por revisar:** la ficha `2026-07-17-wld-analisis.md` da un cierre de WLD en 2025 de ~US$0,268; CoinMarketCap indica US$0,4807. No se modificó.
+- **Corrección aplicada (2026-12-31):** la ficha `2026-07-17-wld-analisis.md` daba un cierre de WLD en 2025 de ~US$0,268; el valor correcto es US$0,4807 (Fuente: CoinMarketCap, 2026-12-29, apertura del 1-ene-2026, equivalente al cierre del 31-dic-2025). El balance de 2026 de esta matriz ya usaba el valor correcto.
 
 ## 10. Fuentes consultadas (fichas de origen)
 

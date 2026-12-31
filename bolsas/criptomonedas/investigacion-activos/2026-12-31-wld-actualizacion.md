@@ -76,7 +76,7 @@ WLD cierra 2026 **prácticamente donde estaba el 18-dic**: US$0,2583, +0,8% en C
 - **Dos años seguidos de pérdidas:** el 21-dic, CoinDesk señalaba que BTC iba camino de su primera racha de dos años consecutivos en rojo (Fuente: CoinDesk, 2026-12-21).
 - **ETF de bitcoin:** entradas netas de US$53 millones el 30-dic, pero salidas netas de US$7.340 millones en 2026, el primer año negativo desde su lanzamiento en enero de 2024 (Fuente: The Company Chronicle, 2026-12-31, con datos de SoSoValue; *fuera de la lista*). Otro medio da US$7.260 millones (Fuente: SpazioCrypto, 2026-12; *fuera de la lista; solo titular*).
 
-> **Discrepancia con la ficha base:** `2026-07-17-wld-analisis.md` indica que WLD terminó 2025 cerca de US$0,268 y que subía 50–55% a mediados de 2026. CMC AI sitúa la apertura del 1-ene-2026 en **US$0,4807**, lo que cambia el signo de ese cálculo. Aquí se usa la cifra de CMC; la ficha de julio no se modificó y conviene revisarla.
+> **Discrepancia resuelta con la ficha base (corrección del 2026-12-31):** `2026-07-17-wld-analisis.md` indicaba que WLD terminó 2025 cerca de US$0,268 y que subía 50–55% a mediados de 2026. El valor correcto es **US$0,4807** (Fuente: CoinMarketCap, CMC AI, 2026-12-29), lo que cambia el signo de ese cálculo a aprox. -15%. La ficha de julio se corrigió el 2026-12-31, con nota y fuentes de contraste, y ambas fichas usan ahora la misma cifra.
 
 ## Recorrido de WLD del 9 de octubre al 31 de diciembre de 2026
 
@@ -100,7 +100,7 @@ WLD cierra 2026 **prácticamente donde estaba el 18-dic**: US$0,2583, +0,8% en C
 
 ## Comportamiento histórico (resumen)
 
-WLD se lanzó el 24 de julio de 2023: su **historial disponible empieza en esa fecha y es inferior a la ventana mínima de 5 años**. El detalle está en la ficha base, con la salvedad sobre el cierre de 2025 indicada arriba.
+WLD se lanzó el 24 de julio de 2023: su **historial disponible empieza en esa fecha y es inferior a la ventana mínima de 5 años**. El detalle está en la ficha base, que ya incluye la corrección del cierre de 2025.
 
 ## Eventos relevantes del 19 al 31 de diciembre de 2026
 

@@ -5,6 +5,8 @@
 - **Fecha de corte de datos:** 2026-07-17 (las cifras de mercado individuales citan su propia fecha puntual de consulta, mayoritariamente entre el 2026-07-11 y el 2026-07-16, dado que los datos de precio cripto cambian por minuto)
 - **Analista / agente:** Sub-agente `criptomonedas` (Claude Code)
 
+> **Corrección (2026-12-31):** esta ficha decía que WLD cerró 2025 en ~US$0,268, con una variación de -85% a -87% en 2025 y de +50-55% en 2026 (YTD al 17-jul). El cierre correcto del 31-dic-2025 es **US$0,4807**, por lo que la variación de 2025 pasa a estar **entre -77% y -78%** y la de 2026 al 17-jul a **aprox. -15%** (-19,1% con el cierre de ese día). El dato original no tenía una fuente puntual y no coincide con los históricos de precios consultados. Fuentes: CoinMarketCap (CMC AI), 2026-12-29; contraste en CoinGlass y Tradzy, y cierre del 17-jul-2026 en Yahoo Finance, consultados 2026-12-31 (*estas tres, fuera de la lista de confianza*). El resto de la ficha se conserva como se redactó en julio.
+
 ## Nota de cobertura obligatoria (regla del repositorio)
 
 Antes de analizar WLD, se determinó el top 10 de criptomonedas por capitalización de mercado vigente. **WLD no forma parte del top 10 por capitalización de mercado a la fecha de corte; se incluye de forma obligatoria por directriz del repositorio**, como posición 11.
@@ -49,7 +51,7 @@ Worldcoin (WLD) es el token nativo de World (antes "Worldcoin"), el proyecto de 
 - **24 de julio de 2023 — lanzamiento:** el token debutó cotizando alrededor de US$2,20 tras casi tres años de desarrollo del proyecto, listándose de inmediato en exchanges importantes como Binance (Fuente: cobertura de prensa cripto agregada sobre el lanzamiento, 2023-07-24).
 - **Cierre de 2023 / inicio de 2024:** el precio subió hasta aproximadamente US$3,68 al cierre del año, en medio del primer repunte especulativo del token.
 - **2024 — año de máximos y fuerte reversión:** WLD alcanzó su máximo histórico de US$11,74 el 10 de marzo de 2024, impulsado por el hype de IA y la expectativa de "World Chain". Tras el pico, el precio cayó por debajo de US$5 en abril de 2024 y osciló entre US$1,64 y US$4,10 entre junio y octubre de 2024. El año cerró en torno a US$2,09–2,15, es decir, con una caída aproximada de 40-45% desde el nivel de inicio de año (~US$3,68), pese a haber tocado un máximo casi 6 veces superior a mitad de año.
-- **2025 — año bajista:** descrito por analistas de mercado como el peor año de WLD hasta la fecha; el precio pasó de ~US$2,09 a comienzos de año a un cierre de ~US$0,268, con un precio promedio anual de ~US$1,08. En abril de 2025 llegó a caer a ~US$0,76 antes de un rebote parcial; en el segundo semestre marcó nuevos mínimos históricos.
+- **2025 — año bajista:** descrito por analistas de mercado como el peor año de WLD hasta la fecha; el precio pasó de ~US$2,09 a comienzos de año a un cierre de ~US$0,481 (Fuente: CoinMarketCap, CMC AI, 2026-12-29; dato corregido el 2026-12-31), con un precio promedio anual de ~US$1,08. En abril de 2025 llegó a caer a ~US$0,76 antes de un rebote parcial; en el segundo semestre marcó nuevos mínimos históricos.
 - **2026 (año en curso, hasta el 17 de julio):** el token marcó un nuevo mínimo histórico de ~US$0,228–0,230 el 18 de mayo de 2026, para luego recuperarse hasta ~US$0,41 a mediados de julio de 2026 — un repunte aproximado de +75-80% desde ese mínimo, aunque todavía muy por debajo de los niveles de 2024.
 
 **Rendimiento anual aproximado (cifras redondeadas, no auditadas de forma independiente, compiladas de agregadores de precio de mercado):**
@@ -58,8 +60,8 @@ Worldcoin (WLD) es el token nativo de World (antes "Worldcoin"), el proyecto de 
 |---|---|
 | 2023 (parcial, desde el 24 jul.) | +67% aprox. (de ~US$2,20 a ~US$3,68) |
 | 2024 | entre -40% y -45% (de ~US$3,68 a ~US$2,09–2,15), con un pico intermedio de +220% sobre el ATH de marzo |
-| 2025 | entre -85% y -87% (de ~US$2,09 a ~US$0,268) |
-| 2026 (YTD al 17 jul.) | aprox. +50-55% (de ~US$0,268 a ~US$0,41) |
+| 2025 | entre -77% y -78% (de ~US$2,09–2,15 a ~US$0,481) |
+| 2026 (YTD al 17 jul.) | aprox. -15% (de ~US$0,481 a ~US$0,41); con el cierre del 17-jul (US$0,3887; Fuente: Yahoo Finance, consultado 2026-12-31) es -19,1% |
 
 **Eventos de precio más relevantes del período:**
 - Lanzamiento del token y salida a exchanges (24 jul. 2023).
@@ -121,3 +123,8 @@ El activo con mayor relevancia regulatoria de esta ficha no es su mercado (peque
 - CoinDesk — "Worldcoin Suspended by Kenya on Financial Security and Privacy Concerns" (2023-08-02); "Worldcoin Operations Violate Privacy and Should Cease, Hong Kong Regulator Says" (2024-05-22); "Singapore Investigating Seven People for Providing Worldcoin Services" (2024-09-11); "Sam Altman's Crypto Project Worldcoin Raises $115M, Led by Blockchain Capital" (2023-05-25); "World token jumps as Sam Altman reportedly eyes a biometric social network to kill off bots" (2026-01-28) — https://www.coindesk.com
 - Decrypt — "Why Worldcoin Built an Ethereum Network Specifically for Humans"; "Worldcoin Reveals Ethereum Chain Where 'Verified' Humans Get Priority" — https://decrypt.co
 - Bloomberg — "Eyeball-Scanning Worldcoin Project Looks to OpenAI Partnership" (2024-04-25); perfil corporativo de Tools for Humanity Corp — https://www.bloomberg.com
+- Fuentes de la corrección del 2026-12-31:
+  - CoinMarketCap (CMC AI), 2026-12-29 — https://coinmarketcap.com/cmc-ai/worldcoin-org/latest-updates/ (apertura del 1-ene-2026: US$0,4807)
+  - CoinGlass — https://www.coinglass.com/currencies/WLD/historical-data (cierre del año anterior: 0,4807; consultado 2026-12-31; *fuera de la lista de confianza*)
+  - Tradzy — https://tradzy.net/markets/crypto/worldcoin-wld/history/ (31-dic-2025: 0,4807; consultado 2026-12-31; *fuera de la lista de confianza*)
+  - Yahoo Finance — https://es-us.finanzas.yahoo.com/quote/WLD-USD/history/ (cierre del 17-jul-2026: 0,3887; consultado 2026-12-31; *fuera de la lista de confianza*)
