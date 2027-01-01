@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>USD/COP — Escenarios de enero a junio de 2027 (corte 2026-12-31)</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --text: #1a1a1a;
+    --grid: #e2e2e2;
+    --serie-colombia: #2a78d6;
+    --tooltip-bg: #ffffff;
+    --tooltip-border: #2a78d6;
+    --table-header: #f2f2f2;
+    --muted: #555555;
+    --event: #6b6b6b;
+    --highlight: #eef4fc; --alc:#00928c; --base:#7a5cc0; --baj:#c2542d;
+  }
+  [data-theme="dark"] {
+    --bg: #12161c;
+    --text: #eaeaea;
+    --grid: #2c333d;
+    --serie-colombia: #3987e5;
+    --tooltip-bg: #1c222b;
+    --tooltip-border: #3987e5;
+    --table-header: #1c222b;
+    --muted: #aab0ba;
+    --event: #9aa1ab;
+    --highlight: #18222f; --alc:#16a39d; --base:#8f72dc; --baj:#d0683f;
+  }
+  * { box-sizing: border-box; }
+  html, body { overflow-x: hidden; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    margin: 0;
+    padding: 1.5rem;
+    transition: background 0.2s, color 0.2s;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; }
+  h1 { font-size: 1.15rem; margin-bottom: 0.2rem; }
+  code { overflow-wrap: anywhere; }
+  .subtitle { font-size: 0.85rem; color: var(--muted); margin-bottom: 1rem; line-height: 1.4; }
+  .toolbar { display: flex; justify-content: flex-end; margin-bottom: 0.5rem; }
+  button.theme-toggle {
+    background: transparent;
+    border: 1px solid var(--muted);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 0.35rem 0.7rem;
+    cursor: pointer;
+    font-size: 0.8rem;
+  }
+  svg { width: 100%; height: auto; display: block; }
+  .axis-label { font-size: 11px; fill: var(--muted); }
+  .grid-line { stroke: var(--grid); stroke-width: 1; }
+  .line-colombia { fill: none; stroke: var(--serie-colombia); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+  .line-gap { fill: none; stroke: var(--serie-colombia); stroke-width: 1.5; stroke-dasharray: 3 5; opacity: 0.7; }
+  .point-colombia { fill: var(--serie-colombia); stroke: var(--bg); stroke-width: 1.5; cursor: pointer; }
+  .point-colombia:focus { outline: none; stroke: var(--text); stroke-width: 2; }
+  .point-label { font-size: 11px; fill: var(--text); font-weight: 600; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
+  .event-line { stroke: var(--event); stroke-width: 1; stroke-dasharray: 4 4; }
+  .event-label { font-size: 11px; fill: var(--event); paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
+  .base-line { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 3; opacity: 0.8; }
+  .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1rem; margin: 0.5rem 0 1rem 0; font-size: 0.85rem; }
+  .legend-item { display: inline-flex; align-items: center; gap: 0.4rem; }
+  .legend-swatch { width: 14px; height: 14px; border-radius: 3px; background: var(--serie-colombia); display: inline-block; }
+  .legend-gap { width: 18px; height: 0; border-top: 2px dashed var(--serie-colombia); opacity: 0.7; display: inline-block; }
+  .legend-dash { width: 18px; height: 0; border-top: 1px dashed var(--event); display: inline-block; }
+  .legend-dot { width: 18px; height: 0; border-top: 1px dotted var(--muted); display: inline-block; }
+  .tooltip {
+    position: absolute;
+    background: var(--tooltip-bg);
+    border: 1px solid var(--tooltip-border);
+    border-radius: 6px;
+    padding: 0.4rem 0.6rem;
+    font-size: 0.78rem;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.1s;
+    white-space: nowrap;
+    z-index: 10;
+    color: var(--text);
+  }
+  table { width: 100%; border-collapse: collapse; margin-top: 1.2rem; font-size: 0.85rem; }
+  caption { text-align: left; font-size: 0.85rem; color: var(--muted); margin-bottom: 0.4rem; }
+  th, td { border: 1px solid var(--grid); padding: 0.45rem 0.6rem; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  td:last-child, th:last-child { text-align: left; }
+  th { background: var(--table-header); }
+  tr.key-point td { background: var(--highlight); font-weight: 600; }
+  .note { font-size: 0.78rem; color: var(--muted); margin-top: 0.8rem; line-height: 1.4; }
+  .chart-container { position: relative; }
+  /* Tablas desplazables dentro de su recuadro en pantallas angostas (sin scroll horizontal de la página) */
+  @media (max-width: 640px) {
+    body { padding: 1rem; }
+    table { display: block; max-width: 100%; overflow-x: auto; }
+  }
+  .band { opacity: 0.22; cursor: pointer; } .band:hover, .band:focus { opacity: 0.38; outline: none; }
+  .endbar { stroke-width: 7; }
+  .dia { fill: var(--bg); stroke: var(--text); stroke-width: 1.8; cursor: pointer; } .dia:focus { outline: none; stroke-width: 3; }
+  .zone { font-size: 12px; font-weight: 600; fill: var(--muted); }
+  .aviso { border-left: 4px solid var(--base); background: var(--table-header); padding: 0.6rem 0.8rem; font-size: 0.85rem; line-height: 1.4; margin: 0 0 1rem; }
+  .k { width: 14px; height: 14px; border-radius: 3px; display: inline-block; opacity: 0.6; } .kd { width: 10px; height: 10px; transform: rotate(45deg); border: 2px solid var(--text); display: inline-block; margin: 0 3px; }
+  .tooltip { white-space: normal; max-width: 260px; width: max-content; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="toolbar"><button class="theme-toggle" id="themeToggle" aria-label="Cambiar entre modo claro y oscuro">Modo oscuro</button></div>
+  <h1>USD/COP — TRM desde agosto de 2026 y escenarios a junio de 2027</h1>
+  <p class="subtitle">
+    Fecha de corte: 2026-12-31. TRM de partida: $3.466,66. A la izquierda de la línea vertical hay datos oficiales citados en la ficha
+    <code>2026-12-31-usdcop-tendencia-proximos-6-meses.md</code> y en las fichas de TRM enlazadas en ella. Las rectas entre puntos son guía visual, no cotizaciones;
+    los tramos discontinuos (más de 4 días) son huecos sin TRM verificada.
+  </p>
+  <p class="aviso"><strong>Las bandas de color son opinión del analista, no datos.</strong> Solo cuenta su borde derecho: el rango hacia el 30-jun-2027.
+    La forma de abanico une ese rango con la TRM actual y no describe un camino esperado. Los rombos son pronósticos publicados por terceros.</p>
+  <div class="legend">
+    <span class="legend-item"><span class="legend-swatch" aria-hidden="true"></span>TRM oficial (dato)</span>
+    <span class="legend-item"><span class="legend-gap" aria-hidden="true"></span>Hueco sin TRM verificada</span>
+    <span class="legend-item"><span class="k" style="background:var(--baj)" aria-hidden="true"></span>Bajista para el peso (opinión)</span>
+    <span class="legend-item"><span class="k" style="background:var(--base)" aria-hidden="true"></span>Base (opinión)</span>
+    <span class="legend-item"><span class="k" style="background:var(--alc)" aria-hidden="true"></span>Alcista para el peso (opinión)</span>
+    <span class="legend-item"><span class="kd" aria-hidden="true"></span>Pronóstico de terceros</span>
+  </div>
+  <div class="chart-container">
+    <svg id="chart" viewBox="0 0 860 460" role="img" aria-label="TRM oficial del 29 de agosto al 31 de diciembre de 2026 y escenarios de opinión a junio de 2027. La TRM parte de 3.202,79, baja a 3.072,27 el 14 de septiembre, sube a 3.630,89 el 26 de noviembre y cierra el año en 3.466,66. Escenarios al 30 de junio de 2027: alcista para el peso de 3.300 a 3.420, base de 3.420 a 3.650 y bajista para el peso de 3.650 a 3.900."></svg>
+    <div class="tooltip" id="tooltip" role="status" aria-live="polite"></div>
+  </div>
+  <table>
+    <caption>Escenarios hacia el 30-jun-2027 (opinión del analista, no datos)</caption>
+    <thead><tr><th>Escenario</th><th>Rango</th><th>Frente a $3.466,66</th><th>De dónde sale</th></tr></thead>
+    <tbody>
+      <tr><td>Bajista para el peso</td><td>$3.650-$3.900</td><td>+5,29 % a +12,50 %</td><td>Techo: Deutsche Bank y respuesta más alta de la encuesta del Banco de la República, ambos para dic-2027</td></tr>
+      <tr class="key-point"><td>Base</td><td>$3.420-$3.650</td><td>−1,35 % a +5,29 %</td><td>Contiene los dos pronósticos a junio: $3.453 y ≈ $3.630</td></tr>
+      <tr><td>Alcista para el peso</td><td>$3.300-$3.420</td><td>−4,81 % a −1,35 %</td><td>Piso: menor proyección para el 1T-2027 (BNP Paribas)</td></tr>
+    </tbody>
+  </table>
+  <table>
+    <caption>Pronósticos de terceros dentro del horizonte (rombos del gráfico)</caption>
+    <thead><tr><th>Entidad</th><th>Horizonte</th><th>COP/USD</th><th>Fuente</th></tr></thead>
+    <tbody id="fcBody"></tbody>
+  </table>
+  <table>
+    <caption>Balance parcial de la tesis del 29-ago-2026 (horizonte: sep-2026 a feb-2027)</caption>
+    <thead><tr><th>Escenario de agosto</th><th>Rango</th><th>Qué pasó hasta el 31-dic</th></tr></thead>
+    <tbody>
+      <tr><td>Alcista para el peso</td><td>$3.300-$3.450</td><td>La TRM cayó por debajo del piso: mínimo verificado de $3.072,27 el 14-sep</td></tr>
+      <tr><td>Base</td><td>$3.300-$3.800</td><td>Dentro del rango desde el 20-nov; por debajo la mayor parte de septiembre y octubre</td></tr>
+      <tr><td>Bajista para el peso</td><td>$4.020-$4.085</td><td>Nunca se alcanzó: máximo de $3.630,89 el 26 y 27-nov</td></tr>
+    </tbody>
+  </table>
+  <table>
+    <caption>Tabla de datos — TRM oficial USD/COP (vista alternativa al gráfico)</caption>
+    <thead><tr><th>Fecha de vigencia</th><th>TRM (COP/USD)</th><th>Variación vs. punto anterior</th><th>Fuente</th></tr></thead>
+    <tbody id="dataTableBody"></tbody>
+  </table>
+  <p class="note">(*) Fuente fuera de la lista de confianza del repositorio. No se estimaron ni interpolaron TRM. Serie oficial: https://suameca.banrep.gov.co.
+    Contenido educativo; no es asesoría financiera ni recomienda comprar o vender dólares.</p>
+</div>
+<script>
+(function () {
+  var data = [
+{ "date": "2026-08-29", "value": 3202.79, "source": "Superintendencia Financiera / dolarhoy.co, 2026-08-29" },
+{ "date": "2026-09-01", "value": 3213.97, "source": "Portafolio, 2026-09-01" },
+{ "date": "2026-09-07", "value": 3126.08, "source": "Portafolio, 2026-09-11 (vigente 5 al 8-sep)" },
+{ "date": "2026-09-09", "value": 3116.47, "source": "Portafolio, 2026-09-11" },
+{ "date": "2026-09-10", "value": 3099.48, "source": "Portafolio, 2026-09-11" },
+{ "date": "2026-09-11", "value": 3101.0, "source": "Portafolio, 2026-09-11" },
+{ "date": "2026-09-14", "value": 3072.27, "source": "Portafolio, 2026-09-18" },
+{ "date": "2026-09-15", "value": 3109.3, "source": "Portafolio, 2026-09-18" },
+{ "date": "2026-09-16", "value": 3100.45, "source": "Portafolio, 2026-09-18" },
+{ "date": "2026-09-17", "value": 3128.46, "source": "Portafolio, 2026-09-18" },
+{ "date": "2026-09-18", "value": 3151.73, "source": "Portafolio, 2026-09-18" },
+{ "date": "2026-09-21", "value": 3192.92, "source": "Portafolio, 2026-09-21 (vigente desde el 19-sep)" },
+{ "date": "2026-09-22", "value": 3192.53, "source": "La República, 2026-09-22" },
+{ "date": "2026-09-23", "value": 3208.66, "source": "La República, 2026-09-24; Portafolio, 2026-09-23" },
+{ "date": "2026-09-24", "value": 3264.39, "source": "La República / Superintendencia Financiera, 2026-09-24" },
+{ "date": "2026-09-25", "value": 3329.61, "source": "La República / Superintendencia Financiera, 2026-09-25" },
+{ "date": "2026-09-28", "value": 3306.86, "source": "La República, 2026-09-28 (vigente desde el 26-sep)" },
+{ "date": "2026-09-29", "value": 3349.63, "source": "Portafolio / La República, 2026-09-29" },
+{ "date": "2026-09-30", "value": 3341.23, "source": "Portafolio / La República, 2026-09-30" },
+{ "date": "2026-10-01", "value": 3312.84, "source": "Portafolio, 2026-10-01" },
+{ "date": "2026-10-02", "value": 3307.73, "source": "La República / Portafolio, 2026-10-02" },
+{ "date": "2026-10-05", "value": 3273.49, "source": "Portafolio, 2026-10-05 (vigente desde el 3-oct)" },
+{ "date": "2026-10-06", "value": 3209.78, "source": "Portafolio / La República, 2026-10-06" },
+{ "date": "2026-10-07", "value": 3216.01, "source": "Portafolio, 2026-10-07" },
+{ "date": "2026-10-08", "value": 3238.88, "source": "Portafolio / Valora Analitik, 2026-10-08" },
+{ "date": "2026-10-09", "value": 3218.75, "source": "Portafolio / La República, 2026-10-09" },
+{ "date": "2026-10-10", "value": 3194.44, "source": "Portafolio, 2026-10-10 (certificada el 9-oct; vigente 10 al 13-oct)" },
+{ "date": "2026-10-29", "value": 3162.35, "source": "Portafolio, 2026-10-30" },
+{ "date": "2026-10-30", "value": 3166.91, "source": "La República / Portafolio, 2026-10-30" },
+{ "date": "2026-10-31", "value": 3182.99, "source": "Portafolio, 2026-10-31" },
+{ "date": "2026-11-20", "value": 3415.1, "source": "Portafolio, 2026-11-21 (fecha inferida)" },
+{ "date": "2026-11-25", "value": 3592.03, "source": "Portafolio / La República, 2026-11-26" },
+{ "date": "2026-11-26", "value": 3630.89, "source": "La República / Portafolio, 2026-11-26 (máximo; vigente 26 y 27-nov)" },
+{ "date": "2026-11-27", "value": 3630.89, "source": "Portafolio, 2026-11-27 (misma TRM del 26-nov)" },
+{ "date": "2026-11-28", "value": 3498.46, "source": "La República, 2026-11-28" },
+{ "date": "2026-12-04", "value": 3517.43, "source": "Portafolio, 2026-12-05 (fecha inferida)" },
+{ "date": "2026-12-05", "value": 3523.12, "source": "Portafolio, 2026-12-07 (fecha inferida; vigente 5 al 7-dic)" },
+{ "date": "2026-12-08", "value": 3490.52, "source": "Portafolio, 2026-12-09 (vigente 8 y 9-dic)" },
+{ "date": "2026-12-10", "value": 3486.37, "source": "Portafolio, 2026-12-11" },
+{ "date": "2026-12-11", "value": 3530.93, "source": "Portafolio / La República, 2026-12-11" },
+{ "date": "2026-12-12", "value": 3507.07, "source": "Superintendencia Financiera, 2026-12-11 (vigente 12 al 14-dic)" },
+{ "date": "2026-12-15", "value": 3502.5, "source": "dolar.wilkinsonpc.com.co (*), 2026-12-31" },
+{ "date": "2026-12-16", "value": 3505.18, "source": "dolar.wilkinsonpc.com.co (*), 2026-12-31" },
+{ "date": "2026-12-17", "value": 3476.11, "source": "La República, 2026-12-18" },
+{ "date": "2026-12-18", "value": 3459.43, "source": "La República / Portafolio, 2026-12-18" },
+{ "date": "2026-12-19", "value": 3445.69, "source": "Superintendencia Financiera, 2026-12-18" },
+{ "date": "2026-12-22", "value": 3405.82, "source": "La República, 2026-12-22" },
+{ "date": "2026-12-23", "value": 3472.7, "source": "dolar.wilkinsonpc.com.co (*), 2026-12-31" },
+{ "date": "2026-12-24", "value": 3450.9, "source": "dolar.wilkinsonpc.com.co e Infobae (*), 2026-12-31 y 24" },
+{ "date": "2026-12-25", "value": 3386.6, "source": "dolar-colombia.com y wilkinsonpc (*), 2026-12-31 (mínimo de diciembre; vigente 25 al 28-dic)" },
+{ "date": "2026-12-29", "value": 3406.91, "source": "dolar-colombia.com (*), 2026-12-31; La República, 2026-12-30" },
+{ "date": "2026-12-30", "value": 3419.64, "source": "dolar-colombia.com (*), 2026-12-31; La República, 2026-12-30" },
+{ "date": "2026-12-31", "value": 3466.66, "source": "La República / Valora Analitik, 2026-12-31" }
+];
+  var T = { date: "2026-12-31", value: 3466.66 }, END = "2027-06-30";
+  var bands = [
+    { name: "Bajista para el peso", short: "Bajista", lo: 3650, hi: 3900, c: "var(--baj)" },
+    { name: "Base", short: "Base", lo: 3420, hi: 3650, c: "var(--base)" },
+    { name: "Alcista para el peso", short: "Alcista", lo: 3300, hi: 3420, c: "var(--alc)" }
+  ];
+  var fc = [
+    { who: "Corficolombiana, escenario central", date: "2027-03-31", h: "Marzo 2027", value: 3680, ap: "≈ ", src: "Valora Analitik, 2026-12-08" },
+    { who: "Fedesarrollo, Encuesta de Opinión Financiera (mediana)", date: "2027-03-31", h: "Marzo 2027", value: 3475, ap: "", src: "PymeNoticias (*), 2026-12-25" },
+    { who: "Bancos y brokers extranjeros (mediana de 12 firmas)", date: "2027-03-31", h: "1T-2027", value: 3453, ap: "", src: "Bloomberg Línea, 2026-12-28" },
+    { who: "Corficolombiana, escenario central", date: "2027-06-30", h: "Junio 2027", value: 3630, ap: "≈ ", src: "Valora Analitik, 2026-12-08" },
+    { who: "Bancos y brokers extranjeros (mediana)", date: "2027-06-30", h: "2T-2027", value: 3453, ap: "", src: "Bloomberg Línea, 2026-12-28" }
+  ];
+  var labels = {
+    "2026-09-14": { dx: -6, dy: 22, a: "start", t: "Mín. 14-sep: $3.072,27" },
+    "2026-10-29": { dx: -6, dy: 20, a: "start", t: "29-oct: $3.162,35" },
+    "2026-11-26": { dx: 0, dy: -12, a: "middle", t: "Máx. 26-27 nov: $3.630,89" },
+    "2026-12-31": { dx: 10, dy: 58, a: "start", t: "31-dic: $3.466,66" }
+  };
+  var svg = document.getElementById("chart"), tip = document.getElementById("tooltip"), ns = "http://www.w3.org/2000/svg";
+  var small = window.innerWidth <= 640;
+  var W = small ? 480 : 860, H = 460, L = small ? 50 : 64, R = small ? 112 : 128, TP = 34, B = 50, pw = W - L - R, ph = H - TP - B, minV = 2950, maxV = 4000;
+  svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+  function tm(s) { var p = s.split("-"); return Date.UTC(+p[0], +p[1] - 1, +p[2]); }
+  var t0 = tm("2026-08-29"), t1 = tm(END);
+  function X(d) { return L + (tm(d) - t0) / (t1 - t0) * pw; }
+  function Y(v) { return TP + ph - (v - minV) / (maxV - minV) * ph; }
+  function f(v, n) { return v.toLocaleString("es-CO", { minimumFractionDigits: n, maximumFractionDigits: n }); }
+  function pct(v) { var p = (v / T.value - 1) * 100; return (p >= 0 ? "+" : "−") + f(Math.abs(p), 2) + " %"; }
+  function el(n, a, t) { var e = document.createElementNS(ns, n); for (var k in a) { e.setAttribute(k, a[k]); } if (t !== undefined) { e.textContent = t; } svg.appendChild(e); return e; }
+  function hover(e, x, y, htmlTxt) {
+    function show() {
+      tip.innerHTML = htmlTxt; tip.style.left = "0px"; tip.style.opacity = "1";
+      var r = svg.getBoundingClientRect(), tw = tip.offsetWidth, lx = x * r.width / W + 12;
+      if (lx + tw > r.width) { lx = x * r.width / W - tw - 12; }
+      tip.style.left = Math.max(0, lx) + "px"; tip.style.top = Math.max(0, y * r.height / H - 10) + "px";
+    }
+    function hide() { tip.style.opacity = "0"; }
+    e.setAttribute("tabindex", "0");
+    e.addEventListener("mouseenter", show); e.addEventListener("focus", show);
+    e.addEventListener("mouseleave", hide); e.addEventListener("blur", hide);
+  }
+  for (var v = 3000; v <= maxV; v += 200) {
+    el("line", { x1: L, x2: W - R, y1: Y(v), y2: Y(v), "class": "grid-line" });
+    el("text", { x: L - 8, y: Y(v) + 4, "text-anchor": "end", "class": "axis-label" }, "$" + f(v, 0));
+  }
+  [["2026-09-01", "sep 2026"], ["2026-11-01", "nov"], ["2027-01-01", "ene 2027"], ["2027-03-01", "mar"], ["2027-05-01", "may"], [END, "30-jun"]].forEach(function (k) {
+    el("text", { x: X(k[0]), y: H - B + 20, "text-anchor": "middle", "class": "axis-label" }, k[1]);
+  });
+  el("text", { x: L + pw / 2, y: H - 8, "text-anchor": "middle", "class": "axis-label" }, "Pesos colombianos por dólar (COP/USD)");
+  var xT = X(T.date), xE = X(END);
+  bands.forEach(function (b) {
+    var p = el("path", { d: "M" + xT + "," + Y(T.value) + " L" + xE + "," + Y(b.hi) + " L" + xE + "," + Y(b.lo) + " Z", "class": "band", role: "img", "aria-label": b.name + ", opinión: de $" + f(b.lo, 0) + " a $" + f(b.hi, 0) });
+    p.style.fill = b.c;
+    hover(p, xE - 60, Y((b.lo + b.hi) / 2), "<strong>" + b.name + " (opinión, no dato)</strong><br>Hacia el 30-jun-2027: $" + f(b.lo, 0) + "-$" + f(b.hi, 0) + "<br>Frente a hoy: " + pct(b.lo) + " a " + pct(b.hi));
+    var s = el("line", { x1: xE + 7, x2: xE + 7, y1: Y(b.hi) + 1, y2: Y(b.lo) - 1, "class": "endbar" }); s.style.stroke = b.c;
+    var m = Y((b.lo + b.hi) / 2);
+    el("text", { x: xE + 16, y: m - 2, "class": "point-label" }, b.short);
+    el("text", { x: xE + 16, y: m + 12, "class": "axis-label" }, "$" + f(b.lo, 0) + "-$" + f(b.hi, 0));
+  });
+  el("line", { x1: xT, x2: xT, y1: TP, y2: TP + ph, "class": "event-line" });
+  el("text", { x: xT - 8, y: TP - 12, "text-anchor": "end", "class": "zone" }, "Datos (TRM oficial)");
+  el("text", { x: xT + 8, y: TP - 12, "class": "zone" }, "Opinión y pronósticos");
+  for (var i = 1; i < data.length; i++) {
+    var a = data[i - 1], b = data[i];
+    el("path", { d: "M" + X(a.date) + "," + Y(a.value) + " L" + X(b.date) + "," + Y(b.value), "class": (tm(b.date) - tm(a.date)) / 864e5 > 4 ? "line-gap" : "line-colombia" });
+  }
+  data.forEach(function (d) {
+    var c = el("circle", { cx: X(d.date), cy: Y(d.value), r: 4, "class": "point-colombia", role: "img", "aria-label": d.date + ": $" + f(d.value, 2) });
+    hover(c, X(d.date), Y(d.value), "<strong>" + d.date + " (dato)</strong><br>TRM: $" + f(d.value, 2) + "<br><span style='color:var(--muted)'>" + d.source + "</span>");
+  });
+  fc.forEach(function (d) {
+    var x = X(d.date), y = Y(d.value), q = 6;
+    var p = el("path", { d: "M" + x + "," + (y - q) + " L" + (x + q) + "," + y + " L" + x + "," + (y + q) + " L" + (x - q) + "," + y + " Z", "class": "dia", role: "img", "aria-label": d.who + ", " + d.h + ": $" + f(d.value, 0) });
+    hover(p, x, y, "<strong>Pronóstico de terceros</strong><br>" + d.who + "<br>" + d.h + ": " + d.ap + "$" + f(d.value, 0) + "<br><span style='color:var(--muted)'>" + d.src + "</span>");
+    document.getElementById("fcBody").insertAdjacentHTML("beforeend", "<tr><td>" + d.who + "</td><td>" + d.h + "</td><td>" + d.ap + "$" + f(d.value, 0) + "</td><td>" + d.src + "</td></tr>");
+  });
+  data.forEach(function (d, i) {
+    var s = labels[d.date];
+    if (s) { el("text", { x: X(d.date) + s.dx, y: Y(d.value) + s.dy, "text-anchor": s.a, "class": "point-label" }, s.t); }
+    var t = "—";
+    if (i) { var z = d.value - data[i - 1].value, g = z >= 0 ? "+" : "−"; t = g + "$" + f(Math.abs(z), 2) + " (" + g + f(Math.abs(z / data[i - 1].value * 100), 2) + " %)"; }
+    document.getElementById("dataTableBody").insertAdjacentHTML("beforeend", "<tr" + (s ? " class='key-point'" : "") + "><td>" + d.date + "</td><td>$" + f(d.value, 2) + "</td><td>" + t + "</td><td>" + d.source + "</td></tr>");
+  });
+  var btn = document.getElementById("themeToggle"), root = document.documentElement;
+  function theme(m) { if (m === "dark") { root.setAttribute("data-theme", "dark"); btn.textContent = "Modo claro"; } else { root.removeAttribute("data-theme"); btn.textContent = "Modo oscuro"; } }
+  theme(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  btn.addEventListener("click", function () { theme(root.getAttribute("data-theme") === "dark" ? "light" : "dark"); });
+})();
+</script>
+</body>
+</html>
